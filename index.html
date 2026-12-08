@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>MÊ CUNG NGUYÊN TỐ — Hóa học 10 × Mê cung 3D</title>
+<!-- Apps Script template: build <?= BUILD ?> -->
 <style>
 /* ===== TẮT MENU CHUỘT PHẢI / LONG-PRESS / BÔI ĐEN ===== */
 html,body{-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
@@ -377,6 +378,15 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
 #roulette.on{display:block}.roll-label{font-size:12px}.roll-window{overflow:hidden;background:#101927e8;border:2px solid #fbbf24;border-radius:8px;height:43px}.roll-window:after{content:'▼';position:absolute;left:50%;top:11px;color:#ffda3b}
 #roll-strip{white-space:nowrap;display:flex;gap:6px;padding:5px;transition:transform 2s cubic-bezier(.13,.7,.14,1)}#roll-strip span{flex:0 0 105px;background:#293d58;border-radius:4px;padding:5px;font-size:11px}
 #roll-result{color:#ffe180;font-size:14px}#roll-result.big{font-size:20px;color:#ffe25d;text-shadow:0 0 14px #f90,0 2px #000}
+/* ======== HUY HIỆU KẾT NỐI SHEET ======== */
+#srv-badge{position:fixed;left:10px;bottom:10px;z-index:55;display:none;align-items:center;gap:5px;
+  font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:99px;
+  background:rgba(8,20,34,.92);border:1px solid rgba(34,211,238,.45);color:#cfe9f7;
+  pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#srv-badge.on{border-color:rgba(163,230,53,.6);color:#dff6c5}
+#srv-badge.off{border-color:rgba(148,163,184,.45);color:#b6c6d8}
+#srv-badge.err{border-color:rgba(251,113,133,.6);color:#fecdd3}
+
 /* ======== ADMIN MODE ======== */
 #adminfab{position:fixed;right:10px;bottom:10px;z-index:60;width:40px;height:40px;border-radius:50%;
   background:rgba(15,23,42,.9);border:1.5px solid rgba(34,211,238,.45);color:#9fd7e8;
@@ -608,6 +618,8 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
 #level-loading{position:fixed;inset:0;z-index:300;display:none;place-items:center;background:radial-gradient(circle at 50% 30%,#173e51,#07101e 70%);color:#e7fbff;padding:20px;text-align:center}
 #level-loading.on{display:grid}#level-loading .load-card{width:min(470px,92vw);padding:clamp(16px,4vw,30px);border:1px solid #376a78;border-radius:18px;background:#081d2aeF;box-shadow:0 16px 55px #0009}
 .load-icon{font-size:38px}.load-title{font-size:clamp(20px,4vw,28px);font-weight:900;color:#c7fa71;margin:8px 0}.load-bar{height:12px;background:#243b4a;border-radius:10px;overflow:hidden;margin:14px 0 8px}.load-fill{height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#a3e635);transition:width .18s}.load-note{font-size:13px;color:#b8d9df;line-height:1.5;min-height:3em}.load-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.load-actions button{font:inherit;font-weight:800;border-radius:8px;padding:9px 14px;cursor:pointer}.load-primary{border:0;background:#a3e635;color:#14230b}.load-secondary{border:1px solid #547885;background:#153344;color:white}
+#result-share-actions[hidden]{display:none!important}
+select.class-select{width:100%;padding:13px 15px;border-radius:11px;border:1px solid rgba(34,211,238,.25);background:#0d2135;color:#eefcff;font:inherit;margin-bottom:7px;cursor:pointer}select.class-select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14)}select.class-select option{background:#102435;color:#fff}
 </style>
 
 </head>
@@ -627,8 +639,8 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
         <b style="color:#a3e635">Mê cung 3D liên tục</b> — súng, dao, kho báu và 7 loại quái</p>
 
       <div class="stats">
-        <div class="stat"><b id="s-plays">0</b><span>Lượt chơi</span></div>
-        <div class="stat"><b id="s-online">1</b><span>Đang chơi</span></div>
+        <div class="stat"><b id="s-plays">—</b><span>Lượt đã lưu</span></div>
+        <div class="stat"><b id="s-online">—</b><span>Phiên đang chơi (ước tính)</span></div>
         <div class="stat"><b id="s-rate">—</b><span>Đánh giá</span></div>
         <div class="stat"><b>500</b><span>Câu hỏi</span></div>
       </div>
@@ -690,11 +702,23 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
           có thể chỉnh trong lúc chơi bằng nút 👁</p>
       </div>
 
+      <p id="sync-home" role="status" class="small center">⏳ Đang kiểm tra kết nối dữ liệu chung…</p>
       <div class="card">
         <h3>🏆 BẢNG VÀNG</h3>
         <div id="home-lb"><p class="small">Chưa có ai trên bảng vàng. Bạn thử trước nhé!</p></div>
       </div>
 
+      <details class="game-info-details" id="home-community"><summary>⭐ Đánh giá và bình luận</summary>
+        <p class="small">Nhập tên và lớp để gửi đánh giá hoặc bình luận lên cộng đồng.</p>
+        <input class="txt" id="home-community-name" maxlength="26" placeholder="Họ và tên" autocomplete="name">
+        <label for="home-class-search" class="small">Tìm lớp</label><input class="txt" type="search" id="home-class-search" placeholder="Tìm lớp, ví dụ: Hoa, Anh 1…" autocomplete="off">
+        <label for="home-community-class" class="small">Chọn lớp</label><select class="txt class-select" id="home-community-class" required></select><div class="small" id="home-class-count" aria-live="polite"></div>
+        <div class="stars" id="home-stars"></div><p class="small center" id="home-rate-note">Chạm vào sao để đánh giá</p>
+        <div class="row"><button class="btn btn-primary" id="home-submit-rating">⭐ Gửi đánh giá</button></div>
+        <textarea id="home-cmt-text" maxlength="300" placeholder="Cảm nhận của bạn về mê cung này…"></textarea>
+        <div class="row"><button class="btn btn-cyan" id="home-send-cmt">💬 Gửi bình luận</button></div>
+        <div id="home-cmt-list"></div>
+      </details>
       <details class="game-info-details"><summary>📖 Thông tin trò chơi</summary><div id="game-wiki"></div></details>
       <details class="game-info-details"><summary>🏅 Thành tựu</summary><div id="achievement-list"></div><p class="small">Lưu trên trình duyệt này, không tính lượt tập. Phần thưởng điểm chỉ nhận một lần khi đạt mốc trong ván.</p></details>
       <div class="center">
@@ -714,7 +738,8 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
         <h3>👤 ĐỊNH DANH NGƯỜI CHƠI</h3>
         <p class="small" style="margin-bottom:12px">Nhập thông tin để ghi vào bảng xếp hạng của lớp.</p>
         <input class="txt" id="in-name" placeholder="Họ và tên (VD: Nguyễn Văn A)" maxlength="26" autocomplete="off">
-        <input class="txt" id="in-class" placeholder="Lớp (VD: 10A1)" maxlength="14" autocomplete="off">
+        <label for="class-search" class="small">Tìm lớp</label><input class="txt" type="search" id="class-search" placeholder="Tìm lớp, ví dụ: Hoa, Anh 1…" autocomplete="off">
+        <label for="in-class" class="small">Chọn lớp của bạn</label><select class="txt class-select" id="in-class" required></select><div class="small" id="class-count" aria-live="polite"></div>
         <div class="err" id="login-err"></div>
         <button class="btn btn-primary" id="btn-start" style="width:100%">▶ VÀO MÊ CUNG</button>
         <div class="center" style="margin-top:10px">
@@ -822,7 +847,8 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
     <div id="roulette" aria-live="polite"><div class="roll-label">🎲 PHẦN THƯỞNG HẠ QUÁI</div><div class="roll-window"><div id="roll-strip"></div></div><div id="roll-result"></div></div>
     <div id="loot"></div>
     <div id="killfx"></div>
-    <button id="adminfab" title="Quản trị">⚙️</button>
+            <button id="adminfab" title="Quản trị">⚙️</button>
+    <div id="srv-badge">☁️ Đang kết nối…</div>
     <div id="flash"></div>
     <div id="toast"></div>
 
@@ -882,6 +908,7 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
         <div class="resbox"><div class="v" id="r-defeat">0</div><div class="l">💀 Hạ gục</div></div>
         <div class="resbox"><div class="v" id="r-boss">—</div><div class="l">👑 Boss</div></div>
         <div class="resbox"><div class="v" id="r-kills">0</div><div class="l">💀 Hạ gục</div></div>
+        <div class="resbox"><div class="v rank" id="res-rank">—</div><div class="l">🏅 Hạng lớp</div></div>
         <div class="resbox"><div class="v" id="r-loot">0</div><div class="l">🎁 Kho báu</div></div>
       </div>
 
@@ -893,7 +920,7 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
       </div>
 
       <div class="card" id="t-lb">
-        <h3>🏆 BẢNG XẾP HẠNG</h3>
+        <h3>🏆 BẢNG XẾP HẠNG</h3><p id="sync-result" class="small" role="status">⏳ Đang kiểm tra dữ liệu chung…</p>
         <table class="lb">
           <thead><tr><th>#</th><th>Tên</th><th>Lớp</th><th>Điểm</th><th>Thời gian</th></tr></thead>
           <tbody id="lb-body"></tbody>
@@ -905,7 +932,8 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
         <h3>⭐ BẠN THẤY GAME THẾ NÀO?</h3>
         <div class="stars" id="stars"></div>
         <p class="small center" id="rate-note" style="margin-bottom:14px">Chạm vào sao để đánh giá</p>
-        <div class="row">
+        <div class="row"><button class="btn btn-primary" id="btn-submit-rating">⭐ Gửi đánh giá</button></div>
+        <div class="row" id="result-share-actions" hidden>
           <button class="btn btn-cyan" id="btn-share">📤 Chia sẻ kết quả</button>
           <button class="btn btn-ghost" id="btn-copy">📋 Copy điểm</button>
         </div>
@@ -1038,10 +1066,12 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
           <tbody id="adm-lb"></tbody>
         </table>
         <div class="arow" style="margin-top:10px">
-          <button class="abtn3" id="adm-export">⬇️ Xuất CSV</button>
+          <input type="password" id="adm-export-password" placeholder="Mật khẩu xuất CSV riêng" autocomplete="off" aria-label="Mật khẩu xuất CSV riêng" style="max-width:210px">
+          <button class="abtn3" id="adm-export-simple">⬇️ CSV đơn giản</button>
+          <button class="abtn3" id="adm-export">⬇️ CSV nâng cao</button>
           <button class="abtn3" id="adm-copy">📋 Copy bảng điểm</button>
-          <button class="abtn3 red" id="adm-clear-lb">🗑 Xoá bảng xếp hạng</button>
-          <button class="abtn3 red" id="adm-reset">♻️ Reset toàn bộ dữ liệu</button>
+          <button class="abtn3 red" id="adm-clear-lb">🗑 Xoá bộ nhớ điểm trên máy</button>
+          <button class="abtn3 red" id="adm-reset">♻️ Xóa dữ liệu cục bộ</button>
         </div>
       </div>
 
@@ -1086,6 +1116,111 @@ const DB={
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ this.mem[k]=v; } }
 };
 
+/* ==========================================================================
+   ĐỒNG BỘ GOOGLE APPS SCRIPT
+   Trong Apps Script (có google.script.run) → lưu bảng điểm, bình luận,
+   đánh giá vào Google Sheet dùng chung cho cả lớp.
+   Mở file .html trực tiếp → dùng localStorage như bình thường.
+   ========================================================================== */
+// Cầu nối Apps Script chạy trong iframe riêng; game ở trang chính nên có thể khóa chuột.
+const GAS_URL='https://script.google.com/macros/s/AKfycbzi1nlJSlUMzuWrX2ckOGxrQ03mvHO7g3TwlpoWSjQnpr6YhmX4bytFW0NPh9bz9OBgVA/exec';
+const GASBridge=(()=>{
+  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+  const channel=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+  const allowed=new Set(['getState','submitResult','addRating','addComment','presence','exportSimple','exportAdvanced']);
+  let peer=null,origin='',seq=0,pending=new Map(),ready=false,queue=[];
+  const validOrigin=o=>{try{const u=new URL(o);return u.protocol==='https:'&&(u.hostname==='script.google.com'||u.hostname.endsWith('.googleusercontent.com'));}catch(e){return false;}};
+  function send(req){if(!peer){queue.push(req);return;}peer.postMessage({type:'mecung:request',channel,id:req.id,action:req.action,payload:req.payload},origin);}
+  window.addEventListener('message',ev=>{
+    const d=ev.data;if(!d||d.channel!==channel||!validOrigin(ev.origin))return;
+    if(d.type==='mecung:ready'&&!ready){peer=ev.source;origin=ev.origin;ready=true;queue.splice(0).forEach(send);return;}
+    if(!ready||ev.source!==peer||ev.origin!==origin||d.type!=='mecung:response')return;
+    const item=pending.get(d.id);if(!item)return;clearTimeout(item.timer);pending.delete(d.id);item.resolve(d.result||{ok:false,msg:'Không có phản hồi'});
+  });
+  const frame=document.createElement('iframe');frame.hidden=true;frame.title='Kết nối Google Sheets';frame.src=GAS_URL+'?bridge=1&channel='+channel;
+  (document.body||document.documentElement).appendChild(frame);
+  return {call(action,payload){return new Promise(resolve=>{
+    if(!allowed.has(action)){resolve({ok:false,msg:'Thao tác không được hỗ trợ'});return;}
+    const id=++seq, timer=setTimeout(()=>{pending.delete(id);queue=queue.filter(q=>q.id!==id);resolve({ok:false,msg:'Không kết nối được Apps Script. Hãy kiểm tra triển khai bridge và quyền truy cập.'});},15000);
+    pending.set(id,{resolve,timer});send({id,action,payload:payload||{}});
+  });}};
+})();
+const SRV={
+  ready:false, online:true, protocolOK:false,
+  state:null, lastError:'',
+  call(action,payload){
+    return GASBridge.call(action,payload).then(r=>{
+      if(r&&r.ok){this.ready=this.protocolOK;this.lastError='';}
+      else {this.ready=false;this.lastError=(r&&r.msg)||'Không kết nối được máy chủ';}
+      return r;
+    });
+  },
+  apply(st){
+    if(!st) return;
+    this.state=st;
+    if(st.leaderboard) DB.set('mz_lb', st.leaderboard.map(e=>({
+      name:e.name, cls:e.cls, score:e.score, correct:e.correct, wrong:e.wrong,
+      zone:e.zone, orbs:e.orbs, streak:e.streak, defeated:e.defeated||0,
+      boss:e.boss||0, kills:e.kills||0, loot:e.loot||0, time:e.time, ts:e.ts
+    })));
+    if(Array.isArray(st.comments)) DB.set('mz_cmt', st.comments);
+    if(st.ratings) DB.set('mz_rate_summary', st.ratings);
+    if(st.plays) DB.set('mz_plays', st.plays.total||0);
+    if(Number.isFinite(st.online))this.onlineCount=st.online;
+  },
+  sync(){
+    if(!this.online) return Promise.resolve(null);
+    if(this.syncing)return this.syncing;
+    this.syncing=this.call('getState').then(r=>{if(r&&r.ok&&r.data&&r.data.versionDongBo===2){this.protocolOK=true;this.ready=true;this.apply(r.data);}else if(r&&r.ok){this.protocolOK=false;this.ready=false;this.lastError='Apps Script đang dùng phiên bản cũ; cần triển khai lại Code.gs mới.';r={ok:false,msg:this.lastError};}this.badge();return r;}).finally(()=>{this.syncing=null;});return this.syncing;
+  },
+  badge(){
+    const el=document.getElementById('srv-badge');
+    if(!el) return;
+    el.style.display='flex';
+    const n=DB.get('mz_pending_sync',[]).length;const status=this.lastError?'⚠️ Chưa kết nối dữ liệu chung; '+n+' mục chờ gửi. '+this.lastError:!this.ready?'⏳ Đang kết nối dữ liệu chung…':'☁️ Đã kết nối dữ liệu chung'+(n?' · '+n+' mục đang chờ gửi':'');['sync-home','sync-result'].forEach(id=>{const x=document.getElementById(id);if(x)x.textContent=status;});
+    if(!this.online){ el.className='srv off'; el.textContent='💾 Lưu trên máy'; el.title='Chạy trực tiếp: dữ liệu chỉ lưu trong trình duyệt'; return; }
+    if(this.lastError){ el.className='srv err'; el.textContent='⚠️ Lỗi máy chủ'; el.title=this.lastError; return; }
+    if(!this.ready){el.className='srv off';el.textContent='⏳ Đang kết nối Sheet';el.title='Đang kết nối Google Apps Script';return;}
+    el.className='srv on'; el.textContent='☁️ Đã kết nối Sheet'; el.title='Bảng điểm lưu trên Google Sheet dùng chung';
+  }
+};
+
+function syncId(){const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,v=>v.toString(16).padStart(2,'0')).join('');}
+const SESSION_ID=syncId();
+let sendingPending=false,presenceBusy=false;
+function queueOnline(action,payload){
+ const list=DB.get('mz_pending_sync',[]);if(list.length>=200){showToast('⚠️ Hàng chờ đầy; chưa lưu được dữ liệu mới','#fb7185');return false;}
+ payload.eventId=syncId();list.push({action,payload});DB.set('mz_pending_sync',list);SRV.badge();flushOnline();return true;
+}
+async function flushOnline(){
+ if(sendingPending)return;sendingPending=true;
+ try{if(!SRV.protocolOK){const check=await SRV.sync();if(!check||!check.ok)return;}while(true){const list=DB.get('mz_pending_sync',[]);if(!list.length)break;
+ const result=await SRV.call(list[0].action,list[0].payload);
+ if(!result||!result.ok||!result.data||!result.data.saved){SRV.badge();break;}
+    if(list[0].action==='addRating'&&typeof ratingResultEvent!=='undefined'&&list[0].payload.eventId===ratingResultEvent){$('#result-share-actions').hidden=false;ratingResultEvent=null;showToast('⭐ Đánh giá đã gửi thành công','#a3e635');}
+    const current=DB.get('mz_pending_sync',[]);DB.set('mz_pending_sync',current.filter(x=>x.payload.eventId!==list[0].payload.eventId));
+ SRV.badge();
+ } }finally{sendingPending=false;}
+ if(SRV.ready){await SRV.sync();refreshCommunityViews();}
+}
+let presenceWanted=null;
+async function presenceUpdate(active){
+ presenceWanted=!!active;
+ if(presenceBusy||!SRV.protocolOK)return;
+ presenceBusy=true;
+ try{
+   while(presenceWanted!==null){
+     const value=presenceWanted;presenceWanted=null;
+     const result=await SRV.call('presence',{id:SESSION_ID,active:value});
+     if(result&&result.ok&&Number.isFinite(result.data.online))SRV.onlineCount=result.data.online;
+     else {presenceWanted=null;break;}
+     SRV.badge();
+   }
+ }finally{presenceBusy=false;}
+}
+function refreshCommunityViews(){
+ refreshHome();renderComments();if(document.getElementById('scr-result').classList.contains('on')){renderLB();const el=$('#lb-plays');if(el)el.textContent=SRV.ready?fmtN(DB.get('mz_plays',0)):'—';}
+}
 /* ------------------------- 500 CÂU HỎI -------------------------
    6 mức độ (d): 1 Rất dễ · 2 Dễ · 3 Trung bình · 4 Hơi khó · 5 Khó · 6 Rất khó (boss)
    Đáp án đúng đã xáo trộn, mỗi câu kèm giải thích.
@@ -5122,9 +5257,7 @@ function startGame(name,cls,training=false){
   loop();
 
   if(G.training)return;
-  const plays=DB.get('mz_plays',0)+1;
-  DB.set('mz_plays',plays);
-  const pl=$('#s-plays'); if(pl) pl.textContent=fmtN(plays);
+  presenceUpdate(true);
 }
 
 let _ftSum=0, _ftN=0;
@@ -5154,6 +5287,7 @@ function endGame(reason){
   if(typeof hideDeathScreen==='function') hideDeathScreen();
   G.dead=false;
   G.over=true; G.running=false;
+  if(!G.training)presenceUpdate(false);
   clearInterval(G.quizTimer);
   quizCtx=null;
   $('#quiz').classList.remove('on');
@@ -5180,11 +5314,12 @@ function endGame(reason){
     kills:G.kills||0, loot:G.treasuresOpened||0,
     reason:reason||'time', ts:Date.now()
   };
-  const lb=DB.get('mz_lb',[]);
-  lb.push(entry);
-  lb.sort((a,b)=>b.score-a.score||a.time-b.time);
-  DB.set('mz_lb',lb.slice(0,40));
   DB.set('mz_last',entry);
+  const queued=queueOnline('submitResult',{name:entry.name,cls:entry.cls,score:entry.score,correct:entry.correct,
+    wrong:entry.wrong,zone:entry.zone,orbs:entry.orbs,streak:entry.streak,defeated:entry.defeated,
+    boss:entry.boss,time:entry.time,reason:entry.reason,ts:entry.ts,
+    device:(navigator.platform||'')+' '+(screen.width||0)+'x'+(screen.height||0)});
+  if(queued)showToast('☁️ Điểm đang chờ máy chủ xác nhận','#fbbf24');
   if(typeof ADM!=='undefined'&&ADM.ok) admLog('Lượt kết thúc: '+entry.name+' — '+entry.score+'đ');
 
   $('#res-who').textContent='👤 '+(G.player_name||'Ẩn danh')+' · '+(G.player_class||'—')+
@@ -5200,8 +5335,8 @@ function endGame(reason){
   const rl=$('#r-loot'); if(rl) rl.textContent=(G.treasuresOpened||0);
   const rb2=$('#r-boss');
   if(rb2) rb2.textContent=G.bossKilled?'Hạ ✓':(G.boss_hits?G.boss_hits+'/3':'—');
-  const lp=$('#lb-plays'); if(lp) lp.textContent=fmtN(DB.get('mz_plays',0));
-  starVal=0; rateNote();
+  const lp=$('#lb-plays'); if(lp) lp.textContent=SRV.ready?fmtN(DB.get('mz_plays',0)):'—';
+  starVal=0;ratingResultEvent=null;$('#result-share-actions').hidden=true;rateNote();
   renderLB(); renderStars(); renderComments(); renderAnalysis();
   switchTab('t-lb');
   showScreen('scr-result');
@@ -5213,8 +5348,9 @@ function endGame(reason){
    CỘNG ĐỒNG
    ========================================================================== */
 function renderLB(){
-  const lb=DB.get('mz_lb',[]);
+  const lb=SRV.ready?DB.get('mz_lb',[]):[];
   const body=$('#lb-body');
+  if(!SRV.ready){body.innerHTML='<tr><td colspan="5">⚠️ Chưa kết nối bảng xếp hạng chung.</td></tr>';return;}
   if(!lb.length){
     body.innerHTML='<tr><td colspan="5" style="text-align:center;color:#7f97b5">Chưa có ai — bạn là người đầu tiên!</td></tr>';
     return;
@@ -5228,38 +5364,20 @@ function renderLB(){
   }).join('');
 }
 
-let starVal=0;
+let starVal=0, ratingResultEvent=null;
 function rateNote(){
-  const n=$('#rate-note'); if(!n) return;
-  n.textContent=starVal?['','Rất tệ 😞','Chưa tốt 😕','Bình thường 😐','Hay đó! 😃','Tuyệt vời! 🤩'][starVal]
-                      :'Chạm vào sao để đánh giá';
+ const msg=starVal?['','Rất tệ 😞','Chưa tốt 😕','Bình thường 😐','Hay đó! 😃','Tuyệt vời! 🤩'][starVal]:'Chạm vào sao để đánh giá';
+ for(const id of ['rate-note','home-rate-note']){const n=$('#'+id);if(n)n.textContent=msg;}
 }
 function renderStars(){
-  const box=$('#stars'); if(!box) return;
-  box.innerHTML='';
-  for(let i=1;i<=5;i++){
-    const b=document.createElement('button');
-    b.className='star'+(i<=starVal?' on':'');
-    b.textContent='★';
-    b.setAttribute('aria-label',i+' sao');
-    b.onclick=()=>{ starVal=i; renderStars(); rateNote(); SFX.orb(); };
-    b.addEventListener('click',()=>{const ratings=DB.get('mz_rating_records',[]);ratings.push({name:G.player_name||'Ẩn danh',cls:G.player_class||'—',stars:i,ts:Date.now()});DB.set('mz_rating_records',ratings.slice(-2000));});
-    box.appendChild(b);
-  }
+ for(const id of ['stars','home-stars']){const box=$('#'+id);if(!box)continue;box.innerHTML='';
+  for(let i=1;i<=5;i++){const b=document.createElement('button');b.className='star'+(i<=starVal?' on':'');b.textContent='★';b.setAttribute('aria-label',i+' sao');b.setAttribute('aria-pressed',i===starVal?'true':'false');b.onclick=()=>{starVal=i;renderStars();rateNote();SFX.orb();};box.appendChild(b);}
+ }
 }
-
 function renderComments(){
-  const list=DB.get('mz_cmt',[]);
-  const box=$('#cmt-list'); if(!box) return;
-  if(!list.length){
-    box.innerHTML='<p class="small">Chưa có bình luận nào — hãy là người đầu tiên!</p>';
-    return;
-  }
-  box.innerHTML=list.slice().reverse().map(c=>
-    '<div class="cmt"><div><span class="who">'+esc(c.name)+'</span> '+
-    '<span class="cls">('+esc(c.cls)+')</span> '+
-    '<span class="st">'+'★'.repeat(clamp(c.stars||0,0,5))+'</span></div>'+
-    '<div style="margin-top:3px">'+esc(c.text)+'</div></div>').join('');
+ const list=SRV.ready?DB.get('mz_cmt',[]):[];
+ const html=!SRV.ready?'<p class="small">⚠️ Chưa kết nối bình luận chung.</p>':!list.length?'<p class="small">Chưa có bình luận nào — hãy là người đầu tiên!</p>':list.slice().reverse().map(c=>'<div class="cmt"><div><span class="who">'+esc(c.name)+'</span> <span class="cls">('+esc(c.cls)+')</span> <span class="st">'+'★'.repeat(clamp(c.stars||0,0,5))+'</span></div><div style="margin-top:3px">'+esc(c.text)+'</div></div>').join('');
+ for(const id of ['cmt-list','home-cmt-list']){const box=$('#'+id);if(box)box.innerHTML=html;}
 }
 
 function renderAnalysis(){
@@ -5757,14 +5875,15 @@ function switchTab(id){
 
 function refreshHome(){
   renderGameWiki();renderAchievements();
-  const lb=DB.get('mz_lb',[]);
-  const plays=$('#s-plays'); if(plays) plays.textContent=fmtN(DB.get('mz_plays',0));
-  const r=DB.get('mz_rating',[]);
-  const avg=r.length?(r.reduce((a,b)=>a+b,0)/r.length):0;
+  const lb=SRV.ready?DB.get('mz_lb',[]):[];
+  const plays=$('#s-plays'); if(plays) plays.textContent=SRV.ready?fmtN(DB.get('mz_plays',0)):'—';
+  const r=DB.get('mz_rating',[]), summary=DB.get('mz_rate_summary',null);
+  const rateCount=SRV.ready&&summary?summary.count:0;
+  const avg=SRV.ready&&summary?summary.avg:0;
   const on=$('#s-online');
-  if(on) on.textContent=String(1+Math.floor(Math.random()*4));
+  if(on) on.textContent=SRV.ready&&Number.isFinite(SRV.onlineCount)?String(SRV.onlineCount):'—';
   const rate=$('#s-rate');
-  if(rate) rate.textContent=r.length?avg.toFixed(1)+'★':"—";
+  if(rate) rate.textContent=rateCount?Number(avg).toFixed(1)+'★':"—";
   const box=$('#home-lb');
   if(!box) return;
   if(lb.length){
@@ -5774,7 +5893,7 @@ function refreshHome(){
       '<span style="margin-left:auto;font-weight:900;color:#a3e635">'+fmtN(e.score)+'</span></div>'
     ).join('');
   } else {
-    box.innerHTML='<p class="small">Chưa có ai trên bảng vàng. Bạn thử trước nhé!</p>';
+    box.innerHTML=SRV.ready?'<p class="small">Chưa có ai trên bảng vàng.</p>':'<p class="small">⚠️ Chưa kết nối bảng xếp hạng chung.</p>';
   }
 }
 
@@ -5867,6 +5986,19 @@ function enterPreparedLevel(){
  $('#load-note').textContent='Đang tạo level…';$('#load-enter').hidden=true;$('#load-skip').hidden=true;
  setTimeout(()=>{try{startGame(p.name,p.cls,p.training);if(p.training)updateTraining();$('#level-loading').classList.remove('on');}catch(e){console.error(e);$('#load-note').textContent='Không tạo được level. Hãy hủy và thử lại.';$('#load-cancel').hidden=false;}},40);
 }
+const GAME_CLASSES=['10 Toán','10 Tin','10 Hóa','10 Lí-Hóa','10 Lí','10 Anh 1','10 Sinh 1','10 Sinh 2','10 Văn 1','10 Địa 1','10 Địa 2','10 Anh 2','10 Anh 3','10 Pháp 1','10 Nhật','10 Trung','10 Hàn'];
+function normalizeClassSearch(x){return String(x||'').toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim().replace(/\s+/g,' ');}
+function updateClassOptions(selectId,searchId,countId,selected){
+ const select=$('#'+selectId),query=normalizeClassSearch($('#'+searchId).value),current=selected===undefined?select.value:selected;
+ const matches=GAME_CLASSES.filter(x=>normalizeClassSearch(x).includes(query));
+ select.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=matches.length?'— Chọn lớp —':'— Không tìm thấy lớp —';select.appendChild(placeholder);
+ for(const cls of matches){const option=document.createElement('option');option.value=cls;option.textContent=cls;select.appendChild(option);}
+ select.value=matches.includes(current)?current:'';$('#'+countId).textContent=query?(matches.length+' lớp phù hợp'):'Có '+GAME_CLASSES.length+' lớp để chọn';
+}
+function setupClassPicker(selectId,searchId,countId,selected){
+ updateClassOptions(selectId,searchId,countId,selected);
+ $('#'+searchId).addEventListener('input',()=>updateClassOptions(selectId,searchId,countId));
+}
 function bind(){
   $('#load-enter').onclick=enterPreparedLevel;
   $('#load-skip').onclick=enterPreparedLevel;
@@ -5887,7 +6019,7 @@ function bind(){
   $('#btn-start').onclick=()=>{
     const n=$('#in-name').value.trim(), c=$('#in-class').value.trim();
     if(n.length<2){ $('#login-err').textContent='⚠️ Vui lòng nhập họ và tên (ít nhất 2 ký tự).'; $('#in-name').focus(); return; }
-    if(!c){ $('#login-err').textContent='⚠️ Vui lòng nhập lớp của bạn.'; $('#in-class').focus(); return; }
+    if(!GAME_CLASSES.includes(c)){ $('#login-err').textContent='⚠️ Vui lòng chọn lớp của bạn trong danh sách.'; $('#in-class').focus(); return; }
     if(isPortraitPhone()){
       const gate=document.getElementById('rotate-device');gate.dataset.requested='1';updateOrientationGate();
       return;
@@ -5995,7 +6127,7 @@ function bind(){
   $('#btn-again').onclick=()=>{
     showScreen('scr-login');
     $('#in-name').value=DB.get('mz_name','')||G.player_name;
-    $('#in-class').value=DB.get('mz_class','')||G.player_class;
+    $('#class-search').value='';updateClassOptions('in-class','class-search','class-count',DB.get('mz_class','')||G.player_class);
     $('#login-err').textContent='';
   };
   $('#btn-home').onclick=()=>{ showScreen('scr-intro'); refreshHome(); };
@@ -6011,20 +6143,27 @@ function bind(){
 
   $$('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
 
-  $('#btn-send-cmt').onclick=()=>{
-    const t=$('#cmt-text').value.trim();
-    if(t.length<3){ showToast('⚠️ Viết ít nhất 3 ký tự','#fb7185'); return; }
-    if(!starVal){ showToast('⭐ Hãy chọn số sao trước','#fbbf24'); return; }
-    const list=DB.get('mz_cmt',[]);
-    list.push({
-      name:G.player_name||'Ẩn danh', cls:G.player_class||'—',
-      text:t.slice(0,300), stars:starVal, ts:Date.now()
-    });
-    DB.set('mz_cmt',list.slice(-80));
-    DB.set('mz_rating',DB.get('mz_rating',[]).concat([starVal]).slice(-400));
-    $('#cmt-text').value='';
-    renderComments(); showToast('💬 Đã gửi bình luận!','#a3e635'); SFX.orb();
-  };
+  function communityIdentity(home){
+    if(!home)return {name:G.player_name||'Ẩn danh',cls:G.player_class||'—'};
+    const n=$('#home-community-name').value.trim(),c=$('#home-community-class').value.trim();
+    if(n.length<2||!GAME_CLASSES.includes(c)){showToast('⚠️ Nhập tên và chọn lớp trong danh sách','#fb7185');return null;}
+    DB.set('mz_name',n);DB.set('mz_class',c);return {name:n,cls:c};
+  }
+  function submitRating(home){
+    if(!starVal){showToast('⭐ Hãy chọn số sao trước','#fbbf24');return;}const id=communityIdentity(home);if(!id)return;
+    const payload={name:id.name,cls:id.cls,stars:starVal,ts:Date.now()};
+    if(queueOnline('addRating',payload)){if(!home)ratingResultEvent=payload.eventId;showToast('⭐ Đánh giá đang chờ xác nhận','#fbbf24');}
+  }
+  function submitComment(home){
+    const field=$(home?'#home-cmt-text':'#cmt-text'),t=field.value.trim();
+    if(t.length<3){showToast('⚠️ Viết ít nhất 3 ký tự','#fb7185');return;}
+    if(!starVal){showToast('⭐ Hãy chọn số sao trước','#fbbf24');return;}const id=communityIdentity(home);if(!id)return;
+    if(queueOnline('addComment',{name:id.name,cls:id.cls,text:t.slice(0,300),stars:starVal,ts:Date.now()})){field.value='';showToast('💬 Bình luận đang chờ xác nhận','#fbbf24');}
+  }
+  $('#btn-submit-rating').onclick=()=>submitRating(false);
+  $('#home-submit-rating').onclick=()=>submitRating(true);
+  $('#btn-send-cmt').onclick=()=>submitComment(false);
+  $('#home-send-cmt').onclick=()=>submitComment(true);
 
   $('#snd').onclick=()=>{
     AU.sfxOn=!AU.sfxOn;
@@ -6076,7 +6215,7 @@ function adminOpen(){
   if(!ADM.ok) $('#adm-pass').focus();
   else refreshAdmin();
 }
-function adminClose(){ $('#admin').classList.remove('on');ADM.open=false;ADM.ok=false;$('#admin-body').style.display='none';$('#admin-login').style.display='block';$('#adm-pass').value='';$('#adminfab').classList.remove('on'); }
+function adminClose(){ $('#adm-export-password').value='';$('#admin').classList.remove('on');ADM.open=false;ADM.ok=false;$('#admin-body').style.display='none';$('#admin-login').style.display='block';$('#adm-pass').value='';$('#adminfab').classList.remove('on'); }
 // Các chức năng quản trị tại trình duyệt chỉ là khóa giao diện, không phải xác thực máy chủ.
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#admin-body button');if(el&&!ADM.ok){e.preventDefault();e.stopImmediatePropagation();}},true);
 window.adminOpen=adminOpen; window.adminClose=adminClose;
@@ -6341,33 +6480,18 @@ function adminBind(){
   });
 
   /* --- dữ liệu --- */
-  $('#adm-export').onclick=()=>{
-    const lb=DB.get('mz_lb',[]);
-    const ratings=DB.get('mz_rating_records',[]),comments=DB.get('mz_cmt',[]),key=(n,c)=>String(n||'').trim().toLocaleLowerCase('vi')+'\u0000'+String(c||'').trim().toLocaleLowerCase('vi');
-    const rows=[['STT','Loại dòng','Tên','Lớp','Điểm','Đúng','Sai','Khu','Chơi (giây)','Boss','Thời điểm','Số sao','Bình luận','Lưu ý']];
-    const grouped=new Map(),seen=new Set();
-    for(const r of ratings){const k=key(r.name,r.cls);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(r);}
-    for(const c of comments){const k=key(c.name,c.cls);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push({name:c.name,cls:c.cls,stars:c.stars,text:c.text,ts:c.ts,comment:true});}
-    lb.forEach((e,i)=>{const k=key(e.name,e.cls),all=grouped.get(k)||[],first=!seen.has(k);seen.add(k);rows.push([i+1,'Người chơi',e.name,e.cls,e.score,e.correct,e.wrong,e.zone,e.time,e.boss?'Có':'Không',new Date(e.ts).toLocaleString('vi-VN'),'','',all.length?(first?'Đánh giá bên dưới; ghép theo tên + lớp':'Đánh giá đã liệt kê dưới dòng cùng tên + lớp đầu tiên'):'']);if(first)all.forEach(r=>rows.push(['','↳ '+(r.comment?'Bình luận':'Đánh giá'),r.name,r.cls,'','','','','','',r.ts?new Date(r.ts).toLocaleString('vi-VN'):'',r.stars,r.text||'','Ghép theo tên + lớp, không xác định lượt']));});
-    for(const [k,all] of grouped)if(!seen.has(k))all.forEach(r=>rows.push(['','↳ Chưa ghép',r.name,r.cls,'','','','','','',r.ts?new Date(r.ts).toLocaleString('vi-VN'):'',r.stars,r.text||'','Không có dòng điểm trùng tên + lớp']));
-    const legacy=DB.get('mz_rating',[]);if(legacy.length&&!ratings.length)legacy.forEach(n=>rows.push(['','↳ Đánh giá cũ','','','','','','','','','',''+n,'','Không có định danh; không thể ghép']));
-    const csv='\ufeff'+rows.map(r=>r.map(c=>{let v=String(c??'');if(/^[\s]*[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');
-    let url=null;
-    try{
-      if(window.Blob&&window.URL&&URL.createObjectURL){
-        url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-      }
-    }catch(e){ url=null; }
-    try{
-      const a=document.createElement('a');
-      a.href=url||('data:text/csv;charset=utf-8,'+encodeURIComponent(csv));
-      a.download='me-cung-nguyen-to-diem.csv';
-      a.target='_blank';
-      document.body.appendChild(a); a.click(); a.remove();
-      admLog('Xuất CSV '+lb.length+' dòng');
-      setTimeout(()=>{ if(url) try{ URL.revokeObjectURL(url); }catch(e){} },4000);
-    }catch(e){ admLog('Xuất CSV lỗi: '+e.message); }
-  };
+  async function downloadOnlineCsv(advanced){
+    const field=$('#adm-export-password');let password=field.value;field.value='';
+    if(!password){admLog('Nhập mật khẩu xuất CSV riêng.');showToast('⚠️ Nhập mật khẩu xuất CSV','#fb7185');return;}
+    admLog('Đang xuất CSV từ Google Sheets…');
+    const r=await GASBridge.call(advanced?'exportAdvanced':'exportSimple',{password});password='';
+    if(!r||!r.ok||!r.data||typeof r.data.csv!=='string'){const msg=r&&r.msg||'Không nhận được dữ liệu từ Sheets';admLog('Xuất CSV thất bại: '+msg);showToast('⚠️ '+msg,'#fb7185');return;}
+    const url=URL.createObjectURL(new Blob([r.data.csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=r.data.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    admLog('Đã xuất CSV '+(advanced?'nâng cao':'đơn giản')+' từ Google Sheets');
+  }
+  $('#adm-export-simple').onclick=()=>downloadOnlineCsv(false);
+  $('#adm-export').onclick=()=>downloadOnlineCsv(true);
   $('#adm-copy').onclick=()=>{
     const lb=DB.get('mz_lb',[]);
     const txt='BẢNG ĐIỂM MÊ CUNG NGUYÊN TỐ\n'+lb.map((e,i)=>(i+1)+'. '+e.name+' ('+e.cls+') — '+e.score+'đ · đúng '+e.correct+'/sai '+e.wrong).join('\n');
@@ -6375,13 +6499,13 @@ function adminBind(){
     else admLog('Trình duyệt không hỗ trợ clipboard');
   };
   $('#adm-clear-lb').onclick=()=>{
-    if(!confirm('Xoá toàn bộ bảng xếp hạng?')) return;
+    if(!confirm('Xóa bảng điểm lưu tạm trên máy này? Dữ liệu trên Google Sheets không bị xóa.')) return;
     DB.set('mz_lb',[]);
     admLog('Đã xoá bảng xếp hạng');
     refreshAdmin(); renderLB(); refreshHome();
   };
   $('#adm-reset').onclick=()=>{
-    if(!confirm('Reset TOÀN BỘ dữ liệu (bảng xếp hạng, bình luận, đánh giá, lượt chơi)?')) return;
+    if(!confirm('Chỉ xóa dữ liệu cục bộ trên máy này? Dữ liệu trên Google Sheets không bị xóa.')) return;
     ['mz_lb','mz_cmt','mz_rating','mz_plays','mz_last'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} delete DB.mem[k]; });
     G.usedQs=new Set();
     admLog('Đã reset toàn bộ dữ liệu');
@@ -6421,14 +6545,27 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{ setFOV(DB.get('mz_fov',72),false); }catch(e){}
   const n=$('#in-name'), c=$('#in-class');
   if(n) n.value=DB.get('mz_name','');
-  if(c) c.value=DB.get('mz_class','');
+  setupClassPicker('in-class','class-search','class-count',DB.get('mz_class',''));
+  setupClassPicker('home-community-class','home-class-search','home-class-count',DB.get('mz_class',''));
+  $('#home-community-name').value=DB.get('mz_name','');renderStars();rateNote();renderComments();
   refreshHome();
   showScreen('scr-intro');
+  SRV.badge();
+  async function updateOnlineData(){
+    // Khi kết nối vừa khôi phục, đăng ký phiên trước khi đọc số dùng chung.
+    if(!SRV.protocolOK){const check=await SRV.sync();if(!check||!check.ok){refreshCommunityViews();return;}}
+    if(G.running&&!G.training)await presenceUpdate(true);
+    const r=await SRV.sync();refreshCommunityViews();if(r&&r.ok)flushOnline();
+  }
+  updateOnlineData();
+  setInterval(updateOnlineData,30000);
+  window.addEventListener('online',updateOnlineData);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateOnlineData();});
   if(window.__qcheck&&window.__qcheck.bad.length){
     console.warn('[QUESTION DATA]',window.__qcheck);
   }
 });
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66c6c48897b04be',t:'MTc5NjczOTc1NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66c6c48897b04be',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66c96ece9b50484',t:'MTc5Njc0MTUwMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66c96ece9b50484',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
