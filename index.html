@@ -614,10 +614,17 @@ body.is-dead #hotbar,body.is-dead #joy,body.is-dead #btn-use,body.is-dead #cross
 #energy-warning{position:fixed;inset:0;z-index:14;pointer-events:none;opacity:0;transition:opacity .2s;box-shadow:inset 0 0 0 4px #fb923c,inset 0 0 42px 6px #f9731680}#energy-warning.low{opacity:1}#energy-warning.empty{opacity:1;box-shadow:inset 0 0 0 5px #f43f5e,inset 0 0 50px 9px #be123c99}#energy-units{color:#b7f6ff;font-weight:900}
 .rarity-weakest{border-color:#94a3b8!important}.rarity-weak{border-color:#4ade80!important}.rarity-medium{border-color:#22d3ee!important}.rarity-strong{border-color:#facc15!important}.rarity-verystrong{border-color:#c084fc!important}.rarity-transition{border-color:#eafaff!important;animation:rarityLightning .32s infinite alternate;box-shadow:0 0 5px #fff,0 0 12px #60a5fa!important}@keyframes rarityLightning{0%{filter:brightness(.85);border-color:#bceaff}45%{filter:brightness(1.5);border-color:#fff}100%{filter:brightness(1);border-color:#8b5cf6}}
 .game-info-details{margin:12px 0;padding:12px;background:#10283d;border:1px solid #3b6b79;border-radius:10px}.game-info-details summary{cursor:pointer;font-weight:900;color:#a3e635}.game-info-details p{line-height:1.5}.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}.info-entry{background:#071a2c;border:2px solid #64748b;border-radius:7px;padding:7px;font-size:12px}.rarity-legend{line-height:2}.rarity-legend span{display:inline-block;border:2px solid;padding:0 6px;margin:2px;border-radius:5px}
+
+#level-loading{position:fixed;inset:0;z-index:300;display:none;place-items:center;background:radial-gradient(circle at 50% 30%,#173e51,#07101e 70%);color:#e7fbff;padding:20px;text-align:center}
+#level-loading.on{display:grid}#level-loading .load-card{width:min(470px,92vw);padding:clamp(16px,4vw,30px);border:1px solid #376a78;border-radius:18px;background:#081d2aeF;box-shadow:0 16px 55px #0009}
+.load-icon{font-size:38px}.load-title{font-size:clamp(20px,4vw,28px);font-weight:900;color:#c7fa71;margin:8px 0}.load-bar{height:12px;background:#243b4a;border-radius:10px;overflow:hidden;margin:14px 0 8px}.load-fill{height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#a3e635);transition:width .18s}.load-note{font-size:13px;color:#b8d9df;line-height:1.5;min-height:3em}.load-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.load-actions button{font:inherit;font-weight:800;border-radius:8px;padding:9px 14px;cursor:pointer}.load-primary{border:0;background:#a3e635;color:#14230b}.load-secondary{border:1px solid #547885;background:#153344;color:white}
 </style>
 
 </head>
 <body>
+<div id="level-loading" role="dialog" aria-modal="true" aria-labelledby="load-title">
+ <div class="load-card"><div class="load-icon">⚛️</div><div class="load-title" id="load-title">Đang chuẩn bị mê cung</div><div class="load-bar" role="progressbar" aria-label="Tiến trình tải" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="load-fill" id="load-fill"></div></div><div id="load-percent">0%</div><p class="load-note" id="load-note" aria-live="polite">Đang chuẩn bị hình ảnh…</p><div class="load-actions"><button id="load-enter" class="load-primary" hidden>▶ Vào mê cung</button><button id="load-skip" class="load-secondary">Tiếp tục không chờ</button><button id="load-cancel" class="load-secondary">Hủy</button></div></div>
+</div>
 <div id="rotate-device" role="alert"><div><span class="phone">📱 ↻</span>HÃY XOAY NGANG ĐIỆN THOẠI<p>Xoay máy sang chiều ngang để chơi.<br>Nếu màn hình không xoay, hãy bật tự động xoay trong cài đặt điện thoại.</p></div></div>
 <div id="app">
 
@@ -3973,7 +3980,7 @@ function update(dt){
   const p=G.player;
   if(G.training&&typeof updateTraining==='function')updateTraining();
   if(G.damageDirections){G.damageDirections.forEach(a=>a.t+=dt);G.damageDirections=G.damageDirections.filter(a=>a.t<a.life);}
-  const dr=$('#damage-ring');if(dr){dr.innerHTML=(G.damageDirections||[]).map(a=>{
+  const dr=$('#damage-ring');if(dr&&((G.damageDirections||[]).length||dr.hasChildNodes())){dr.innerHTML=(G.damageDirections||[]).map(a=>{
     const angle=Math.atan2(a.y-p.y,a.x-p.x)-p.ang;
     return '<i class="damage-arrow" style="--angle:'+angle+'rad;--opacity:'+Math.max(0,1-a.t/a.life)+'"></i>';
   }).join('');}
@@ -5898,16 +5905,66 @@ function recordAchievement(key){
 }
 function renderAchievements(){const el=$('#achievement-list');if(!el)return;const x=achievementState();el.innerHTML=ACHIEVEMENTS.map(a=>{const n=(x.counts||{})[a.key]||0;return '<div class="info-entry"><b>'+((x.claimed||{})[a.key]?'✅':'🔒')+' '+a.name+'</b> · '+Math.min(n,a.goal)+'/'+a.goal+' · thưởng '+a.reward+' điểm</div>';}).join('');}
 function renderGameWiki(){
- const el=$('#game-wiki');if(!el)return;
+ const el=$('#game-wiki');if(!el||el.dataset.ready)return;el.dataset.ready='1';
  const gun=Object.entries(GUN_TYPES).map(([id,g])=>'<div class="info-entry '+rarityClass(GUN_RARITY[id])+'"><b>'+g.icon+' '+g.name+' · '+RARITY_LABEL[GUN_RARITY[id]]+'</b><br>'+g.modeLabel+' · sát thương '+g.damage+' · nhịp '+g.cd+' giây · thưởng '+g.points+' điểm · trọng số quay '+g.weight+'</div>').join('');
  const mobs=Object.entries(MONS).map(([id,m])=>'<div class="info-entry"><b>'+m.name+'</b><br>Máu '+m.hp+' · sát thương '+m.dmg+' nửa tim · tầm '+m.range+' ô · tốc độ '+m.speed+' · nhịp tấn công '+m.atkCd+' giây<br>'+m.desc+'</div>').join('');
  const items=Object.entries(LOOT).map(([id,it])=>'<div class="info-entry '+rarityClass(LOOT_RARITY[id])+'"><b>'+it.icon+' '+it.name+' · '+RARITY_LABEL[LOOT_RARITY[id]]+'</b><br>'+it.desc+'</div>').join('');
  el.innerHTML='<p>Mỗi tim bằng 2 HP. Mỗi ván có 180 giây; thời gian dừng khi tạm dừng hoặc trả lời câu hỏi. Các hiệu ứng hóa học là cơ chế giả tưởng.</p>'+rarityLegend()+'<h3>🔫 Súng</h3><div class="info-grid">'+gun+'</div><h3>👾 Quái và boss</h3><div class="info-grid">'+mobs+'</div><h3>👑 Kỹ năng boss</h3>'+BOSS_MOVES.map(m=>'<p><b>'+m.icon+' '+m.name+'</b>: '+m.desc+'</p>').join('')+'<h3>📦 Rương và vật phẩm</h3><p>Mỗi ô đường cụt có 40% cơ hội có rương. Có bốn kiểu: gỗ, phòng thí nghiệm, lạnh và phóng xạ; khác hình thức, dùng chung bảng thưởng. Rương có 2 vật phẩm, 35% khả năng thêm 1 vật phẩm, và một súng. Thuốc và giáp được cất vào balo, chọn rồi nhấn Sử dụng.</p><div class="info-grid">'+items+'</div><h3>⚡ Năng lượng và điều khiển</h3><p>Năng lượng giảm 2,5%/giây; khi còn năng lượng và máu trên 50%, hồi 3%/giây nhân với tỉ lệ máu còn lại. Khi hết: tốc độ còn 75%, không dùng vũ khí hoặc kỹ năng; nhấn NẠP năng lượng. Hạt nhặt khi đầy cho 1 đơn vị để nâng máu (tối đa 10) hoặc giảm thời gian nạp (tối đa 3). Q lướt, F đóng băng, R nạp, E mở cửa hoặc balo, 1/2 chọn vũ khí.</p>';
 }
+/* Tải từng nhóm ảnh có giới hạn để tránh hàng trăm decode chạy đồng thời. */
+const LEVEL_LOADER={token:0,busy:false,ready:false,failed:0,total:0,done:0,launch:null};
+function loadingAssets(){
+ const frames=[];const add=x=>{if(x&&x.img)frames.push(x.img);};
+ Object.values(HAND_SPRITES).forEach(x=>{if(x&&typeof x==='object'&&'src' in x)frames.push(x);});
+ Object.values(REF_FRAMES).forEach(group=>group.forEach(add));
+ Object.values(DOOM_FRAMES).forEach(groups=>Object.values(groups).forEach(group=>group.forEach(add)));
+ return Array.from(new Set(frames));
+}
+function loadingProgress(done,total,fail){
+ const pct=total?Math.round(done*100/total):100;
+ $('#load-fill').style.width=pct+'%';$('#load-percent').textContent=pct+'%';
+ $('.load-bar').setAttribute('aria-valuenow',String(pct));
+ $('#load-note').textContent='Đang chuẩn bị hình ảnh '+done+'/'+total+(fail?' · '+fail+' ảnh chưa sẵn sàng':'')+'…';
+}
+function decodeLevelImage(img){
+ return new Promise(resolve=>{
+  let finished=false;const finish=ok=>{if(finished)return;finished=true;clearTimeout(timer);img.removeEventListener('load',onload);img.removeEventListener('error',onerror);resolve(ok);};
+  const onerror=()=>finish(false);const decode=()=>{if(!img.naturalWidth){finish(false);return;}if(typeof img.decode==='function'){try{Promise.resolve(img.decode()).then(()=>finish(true),()=>finish(false));}catch(e){finish(false);}}else finish(true);};
+  const onload=()=>decode();const timer=setTimeout(()=>finish(false),4500);
+  if(img.complete){decode();return;}img.addEventListener('load',onload,{once:true});img.addEventListener('error',onerror,{once:true});
+ });
+}
+async function prepareLevel(name,cls,training){
+ if(LEVEL_LOADER.busy)return;
+ const token=++LEVEL_LOADER.token;LEVEL_LOADER.busy=true;LEVEL_LOADER.ready=false;LEVEL_LOADER.launch={name,cls,training};LEVEL_LOADER.failed=0;LEVEL_LOADER.done=0;
+ const overlay=$('#level-loading'),enter=$('#load-enter'),skip=$('#load-skip');overlay.classList.add('on');enter.hidden=true;skip.hidden=false;
+ const images=loadingAssets();LEVEL_LOADER.total=images.length;loadingProgress(0,images.length,0);
+ // Nhường khung hình để màn hình tải được vẽ trước khi bắt đầu công việc.
+ await new Promise(resolve=>setTimeout(resolve,40));if(token!==LEVEL_LOADER.token)return;
+ let next=0;const deadline=Date.now()+25000;
+ async function worker(){while(token===LEVEL_LOADER.token&&next<images.length&&Date.now()<deadline){const img=images[next++];const ok=await decodeLevelImage(img);if(token!==LEVEL_LOADER.token)return;LEVEL_LOADER.done++;if(!ok)LEVEL_LOADER.failed++;loadingProgress(LEVEL_LOADER.done,images.length,LEVEL_LOADER.failed);if(LEVEL_LOADER.done%8===0)await new Promise(r=>setTimeout(r,0));}}
+ await Promise.all(Array.from({length:Math.min(6,images.length)},()=>worker()));
+ if(token!==LEVEL_LOADER.token)return;
+ const missed=LEVEL_LOADER.failed+(images.length-LEVEL_LOADER.done);LEVEL_LOADER.ready=true;
+ $('#load-note').textContent=missed?'Đã chuẩn bị xong phần lớn tài nguyên; '+missed+' ảnh chưa được xác nhận. Bạn vẫn có thể vào, một số hình có thể tải tiếp hoặc không hiện.':'Hình ảnh đã được chuẩn bị. Nhấn nút để tạo level và bắt đầu.';
+ $('#load-percent').textContent=missed?'Hoàn tất có cảnh báo':'100%';skip.hidden=true;enter.hidden=false;enter.focus();
+}
+function cancelLevelLoading(){LEVEL_LOADER.token++;LEVEL_LOADER.busy=false;LEVEL_LOADER.ready=false;LEVEL_LOADER.launch=null;$('#level-loading').classList.remove('on');}
+function enterPreparedLevel(){
+ const p=LEVEL_LOADER.launch;if(!p)return;
+ if(isPortraitPhone()){$('#load-note').textContent='Hãy xoay ngang điện thoại trước khi vào mê cung.';return;}
+ // Tương tác này cũng cho phép trình duyệt cấp lại toàn màn hình sau thời gian tải.
+ requestGameFullscreen();LEVEL_LOADER.token++;LEVEL_LOADER.busy=false;LEVEL_LOADER.launch=null;
+ $('#load-note').textContent='Đang tạo level…';$('#load-enter').hidden=true;$('#load-skip').hidden=true;
+ setTimeout(()=>{try{startGame(p.name,p.cls,p.training);if(p.training)updateTraining();$('#level-loading').classList.remove('on');}catch(e){console.error(e);$('#load-note').textContent='Không tạo được level. Hãy hủy và thử lại.';$('#load-cancel').hidden=false;}},40);
+}
 function bind(){
+  $('#load-enter').onclick=enterPreparedLevel;
+  $('#load-skip').onclick=enterPreparedLevel;
+  $('#load-cancel').onclick=cancelLevelLoading;
   $('#btn-training').onclick=()=>{
     if(isPortraitPhone()){const gate=document.getElementById('rotate-device');gate.dataset.requested='1';updateOrientationGate();return;}
-    auInit();requestGameFullscreen();startGame('Tập luyện','Hướng dẫn',true);updateTraining();
+    auInit();requestGameFullscreen();prepareLevel('Tập luyện','Hướng dẫn',true);
   };
   $('#training-exit').onclick=()=>endGame('training');
   $('#btn-ready').onclick=()=>{
@@ -5930,7 +5987,7 @@ function bind(){
     DB.set('mz_name',n); DB.set('mz_class',c);
     // requestFullscreen phải được gọi trực tiếp trong thao tác nhấn của người chơi.
     requestGameFullscreen();
-    startGame(n,c);
+    prepareLevel(n,c,false);
   };
 
   $('#pausebtn').onclick=()=>togglePause();
@@ -6473,6 +6530,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 });
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6651f324fe504ac',t:'MTc5NjY2MzE5Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6651f324fe504ac',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66beddf5b290bb2',t:'MTc5NjczNDU3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66beddf5b290bb2',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
