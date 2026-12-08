@@ -636,45 +636,45 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 /* HUD cảm ứng, bố cục gợi liên tưởng MOBA. Đơn vị u được giới hạn theo kích thước vùng an toàn. */
 @media (orientation:landscape){
  body.touch-ui #play{--u:40px}
- body.touch-ui #minimap{left:calc(env(safe-area-inset-left, 0px) + 5px);right:auto;top:calc(env(safe-area-inset-top, 0px) + 5px);width:calc(var(--u)*2);height:calc(var(--u)*2);opacity:.9}
- body.touch-ui #hud{left:auto;right:calc(env(safe-area-inset-right, 0px) + 4px);top:calc(env(safe-area-inset-top, 0px) + var(--u)*.78);width:calc(var(--u)*4.2);padding:2px;gap:2px;background:#06131bd9;border:1px solid #66afbd77;border-radius:7px}
+ body.touch-ui #minimap{left:calc(env(safe-area-inset-left, 0px) + 5px);right:auto;top:calc(env(safe-area-inset-top, 0px) + 5px);width:calc(var(--mobile-unit-2));height:calc(var(--mobile-unit-2));opacity:.9}
+ body.touch-ui #hud{left:auto;right:calc(env(safe-area-inset-right, 0px) + 4px);top:calc(env(safe-area-inset-top, 0px) + var(--mobile-unit-_78));width:calc(var(--mobile-unit-4_2));padding:2px;gap:2px;background:#06131bd9;border:1px solid #66afbd77;border-radius:7px}
  body.touch-ui #hud-top{padding:0;overflow:visible;flex-wrap:wrap;gap:2px;justify-content:flex-end}
- body.touch-ui .hchip,body.touch-ui .hchip b{font-size:clamp(9px,calc(var(--u)*.23),13px)!important;padding:1px 3px;gap:2px;line-height:1.05}
- body.touch-ui #h-hearts{order:10;flex-basis:100%;max-width:none;max-height:none;text-align:right;font-size:clamp(9px,calc(var(--u)*.22),12px)!important;line-height:1.05;overflow:visible}
+ body.touch-ui .hchip,body.touch-ui .hchip b{font-size:clamp(9px,calc(var(--mobile-unit-_23)),13px)!important;padding:1px 3px;gap:2px;line-height:1.05}
+ body.touch-ui #h-hearts{order:10;flex-basis:100%;max-width:none;max-height:none;text-align:right;font-size:clamp(9px,calc(var(--mobile-unit-_22)),12px)!important;line-height:1.05;overflow:visible}
  body.touch-ui #energywrap{height:4px;margin:0 3px 2px;order:2}
  body.touch-ui #mission-guide{position:fixed;top:calc(env(safe-area-inset-top, 0px) + 4px);left:50%;transform:translateX(-50%);max-width:25vw!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- body.touch-ui #pausebtn,body.touch-ui #fovbtn,body.touch-ui #snd,body.touch-ui #mobile-settings{top:calc(env(safe-area-inset-top, 0px) + 4px);width:calc(var(--u)*.72);height:calc(var(--u)*.72);font-size:clamp(11px,calc(var(--u)*.35),17px);border-radius:7px}
+ body.touch-ui #pausebtn,body.touch-ui #fovbtn,body.touch-ui #snd,body.touch-ui #mobile-settings{top:calc(env(safe-area-inset-top, 0px) + 4px);width:calc(var(--mobile-unit-_72));height:calc(var(--mobile-unit-_72));font-size:clamp(11px,calc(var(--mobile-unit-_35)),17px);border-radius:7px}
  body.touch-ui #mobile-settings{right:calc(env(safe-area-inset-right, 0px) + 3px)}
- body.touch-ui #pausebtn{left:auto;right:calc(env(safe-area-inset-right, 0px) + var(--u)*.81)}
- body.touch-ui #snd{right:calc(env(safe-area-inset-right, 0px) + var(--u)*1.59)}
- body.touch-ui #fovbtn{right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.37)}
- body.touch-ui #joy{left:calc(env(safe-area-inset-left, 0px) + var(--u)*.25);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.25);top:auto;width:calc(var(--u)*2.05);height:calc(var(--u)*2.05);will-change:transform}
- body.touch-ui #joyknob{width:calc(var(--u)*.8);height:calc(var(--u)*.8);margin:calc(var(--u)*-.4) 0 0 calc(var(--u)*-.4)}
+ body.touch-ui #pausebtn{left:auto;right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-_81))}
+ body.touch-ui #snd{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-1_59))}
+ body.touch-ui #fovbtn{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-2_37))}
+ body.touch-ui #joy{left:calc(env(safe-area-inset-left, 0px) + var(--mobile-unit-_25));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-_25));top:auto;width:calc(var(--mobile-unit-2_05));height:calc(var(--mobile-unit-2_05));will-change:transform}
+ body.touch-ui #joyknob{width:calc(var(--mobile-unit-_8));height:calc(var(--mobile-unit-_8));margin:calc(var(--mobile-unit-neg-_4)) 0 0 calc(var(--mobile-unit-neg-_4))}
  body.touch-ui #hotbar{position:absolute;inset:0;transform:none;display:block;pointer-events:none;z-index:9}
  body.touch-ui #hotbar .hsep{display:none}
- body.touch-ui #hotbar .wslot{position:absolute;pointer-events:auto;width:calc(var(--u)*.82);height:calc(var(--u)*.82);border-radius:50%;padding:1px;font-size:9px}
- body.touch-ui #hotbar .wslot .wic{font-size:clamp(13px,calc(var(--u)*.42),22px);line-height:1}
- body.touch-ui #hotbar .wslot .wnm{font-size:clamp(7px,calc(var(--u)*.17),9px)}
+ body.touch-ui #hotbar .wslot{position:absolute;pointer-events:auto;width:calc(var(--mobile-unit-_82));height:calc(var(--mobile-unit-_82));border-radius:50%;padding:1px;font-size:9px}
+ body.touch-ui #hotbar .wslot .wic{font-size:clamp(13px,calc(var(--mobile-unit-_42)),22px);line-height:1}
+ body.touch-ui #hotbar .wslot .wnm{font-size:clamp(7px,calc(var(--mobile-unit-_17)),9px)}
  body.touch-ui #hotbar .wslot .wkey{display:none}
- body.touch-ui #hotbar .wslot .wct{font-size:clamp(7px,calc(var(--u)*.17),10px);padding:0 2px}
- body.touch-ui #w-gun{right:calc(env(safe-area-inset-right, 0px) + var(--u)*1.15);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*2.56)}
- body.touch-ui #w-knife{right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.07);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*2.56)}
- body.touch-ui #btn-reload{right:calc(env(safe-area-inset-right, 0px) + var(--u)*3.43);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*1.48)}
- body.touch-ui #btn-inventory{right:calc(env(safe-area-inset-right, 0px) + var(--u)*3.43);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.55)}
- body.touch-ui #btn-use{position:absolute;right:calc(env(safe-area-inset-right, 0px) + var(--u)*.95);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*1.06);width:calc(var(--u)*1.36);height:calc(var(--u)*1.36);font-size:clamp(10px,calc(var(--u)*.25),15px)}
- body.touch-ui #btn-aim{position:absolute;right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.55);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*1.48);width:calc(var(--u)*.82);height:calc(var(--u)*.82);font-size:clamp(8px,calc(var(--u)*.19),11px)}
+ body.touch-ui #hotbar .wslot .wct{font-size:clamp(7px,calc(var(--mobile-unit-_17)),10px);padding:0 2px}
+ body.touch-ui #w-gun{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-1_15));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-2_56))}
+ body.touch-ui #w-knife{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-2_07));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-2_56))}
+ body.touch-ui #btn-reload{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-3_43));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-1_48))}
+ body.touch-ui #btn-inventory{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-3_43));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-_55))}
+ body.touch-ui #btn-use{position:absolute;right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-_95));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-1_06));width:calc(var(--mobile-unit-1_36));height:calc(var(--mobile-unit-1_36));font-size:clamp(10px,calc(var(--mobile-unit-_25)),15px)}
+ body.touch-ui #btn-aim{position:absolute;right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-2_55));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-1_48));width:calc(var(--mobile-unit-_82));height:calc(var(--mobile-unit-_82));font-size:clamp(8px,calc(var(--mobile-unit-_19)),11px)}
  body.touch-ui #actionbtns,body.touch-ui #abilitybtns{position:absolute;inset:0;display:block;pointer-events:none}
- body.touch-ui #actionbtns .abtn,body.touch-ui #abilitybtns .abtn2{position:absolute;pointer-events:auto;width:calc(var(--u)*.82);height:calc(var(--u)*.82);font-size:clamp(7px,calc(var(--u)*.17),10px);gap:0}
- body.touch-ui #actionbtns .ic,body.touch-ui #abilitybtns .ic{font-size:clamp(12px,calc(var(--u)*.35),18px)}
- body.touch-ui #btn-recharge{right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.55);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.55)}
- body.touch-ui #btn-view{right:calc(env(safe-area-inset-right, 0px) + var(--u)*.18);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*2.56)}
- body.touch-ui #btn-dash{right:calc(env(safe-area-inset-right, 0px) + var(--u)*4.42);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.22)}
- body.touch-ui #btn-freeze{right:calc(env(safe-area-inset-right, 0px) + var(--u)*5.34);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.22)}
- body.touch-ui #statusrow{top:calc(var(--u)*2.25);left:5px;right:auto;max-width:calc(var(--u)*2.4)}
- body.touch-ui #zone-hint,body.touch-ui #wselinfo{bottom:calc(var(--u)*1.2);max-width:25vw}
- body.touch-ui #element-info{top:calc(var(--u)*2.6);right:5px;max-width:calc(var(--u)*4);font-size:clamp(10px,calc(var(--u)*.24),13px)}
- body.touch-ui #bossbar{top:calc(var(--u)*.9);width:min(28vw,220px)}
- body.touch-ui #training-guide{left:calc(var(--u)*2.2);top:calc(var(--u)*1.5);max-width:27vw}
+ body.touch-ui #actionbtns .abtn,body.touch-ui #abilitybtns .abtn2{position:absolute;pointer-events:auto;width:calc(var(--mobile-unit-_82));height:calc(var(--mobile-unit-_82));font-size:clamp(7px,calc(var(--mobile-unit-_17)),10px);gap:0}
+ body.touch-ui #actionbtns .ic,body.touch-ui #abilitybtns .ic{font-size:clamp(12px,calc(var(--mobile-unit-_35)),18px)}
+ body.touch-ui #btn-recharge{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-2_55));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-_55))}
+ body.touch-ui #btn-view{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-_18));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-2_56))}
+ body.touch-ui #btn-dash{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-4_42));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-_22))}
+ body.touch-ui #btn-freeze{right:calc(env(safe-area-inset-right, 0px) + var(--mobile-unit-5_34));bottom:calc(env(safe-area-inset-bottom, 0px) + var(--mobile-unit-_22))}
+ body.touch-ui #statusrow{top:calc(var(--mobile-unit-2_25));left:5px;right:auto;max-width:calc(var(--mobile-unit-2_4))}
+ body.touch-ui #zone-hint,body.touch-ui #wselinfo{bottom:calc(var(--mobile-unit-1_2));max-width:25vw}
+ body.touch-ui #element-info{top:calc(var(--mobile-unit-2_6));right:5px;max-width:calc(var(--mobile-unit-4));font-size:clamp(10px,calc(var(--mobile-unit-_24)),13px)}
+ body.touch-ui #bossbar{top:calc(var(--mobile-unit-_9));width:min(28vw,220px)}
+ body.touch-ui #training-guide{left:calc(var(--mobile-unit-2_2));top:calc(var(--mobile-unit-1_5));max-width:27vw}
 }
 #mobile-settings{display:none;position:absolute;z-index:10;align-items:center;justify-content:center;background:#102a3de8;color:white;border:1px solid #7dd3fc;cursor:pointer}
 @media(orientation:landscape){body.touch-ui #play.on #mobile-settings{display:flex}}
@@ -5316,6 +5316,7 @@ function updateMobileLayout(){
  // 5.8u vertical clearance separates HUD from the weapon cluster.
  const w=window.innerWidth,h=window.innerHeight,u=Math.max(1,Math.min(46*pct/100,(w-32)/9.4,(h-30)/5.8));
  $('#play').style.setProperty('--u',u.toFixed(2)+'px');
+ const hudUnits={"--mobile-unit-neg-_4": -0.4, "--mobile-unit-_17": 0.17, "--mobile-unit-_18": 0.18, "--mobile-unit-_19": 0.19, "--mobile-unit-_22": 0.22, "--mobile-unit-_23": 0.23, "--mobile-unit-_24": 0.24, "--mobile-unit-_25": 0.25, "--mobile-unit-_35": 0.35, "--mobile-unit-_42": 0.42, "--mobile-unit-_55": 0.55, "--mobile-unit-_72": 0.72, "--mobile-unit-_78": 0.78, "--mobile-unit-_8": 0.8, "--mobile-unit-_81": 0.81, "--mobile-unit-_82": 0.82, "--mobile-unit-_9": 0.9, "--mobile-unit-_95": 0.95, "--mobile-unit-1_06": 1.06, "--mobile-unit-1_15": 1.15, "--mobile-unit-1_2": 1.2, "--mobile-unit-1_36": 1.36, "--mobile-unit-1_48": 1.48, "--mobile-unit-1_5": 1.5, "--mobile-unit-1_59": 1.59, "--mobile-unit-2": 2.0, "--mobile-unit-2_05": 2.05, "--mobile-unit-2_07": 2.07, "--mobile-unit-2_2": 2.2, "--mobile-unit-2_25": 2.25, "--mobile-unit-2_37": 2.37, "--mobile-unit-2_4": 2.4, "--mobile-unit-2_55": 2.55, "--mobile-unit-2_56": 2.56, "--mobile-unit-2_6": 2.6, "--mobile-unit-3_43": 3.43, "--mobile-unit-4": 4.0, "--mobile-unit-4_2": 4.2, "--mobile-unit-4_42": 4.42, "--mobile-unit-5_34": 5.34};for(const [key,factor] of Object.entries(hudUnits))$('#play').style.setProperty(key,(u*factor).toFixed(2)+'px');
 }
 function applySettings(){
  updateMobileLayout();
@@ -6767,5 +6768,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 });
 </script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66d41426871aec4',t:'MTc5Njc0ODQ3Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66d41426871aec4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
