@@ -632,6 +632,52 @@ body[data-theme="light"]{--cyan:#146d87;--lime:#477f13;background:#e8f6fa;color:
 .wiki-monster{width:112px;height:94px;display:block;background:#091520;border:1px solid #3f6272;image-rendering:pixelated;margin-bottom:5px}.wiki-gun-icon{font-size:24px}
 #story-overlay{display:none;position:fixed;inset:0;z-index:290;background:#020914;align-items:center;justify-content:center}#story-overlay.on{display:flex}#story-frame{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;overflow:hidden;background:#050d1d}#story-canvas{width:100%;height:100%;image-rendering:pixelated;display:block}#story-caption{position:absolute;bottom:8%;left:10%;right:10%;text-align:center;font-size:clamp(15px,3vw,27px);color:#fff;background:#06121de8;border:2px solid #8ce9ef;padding:5px 10px;text-shadow:1px 2px #000}#story-skip{position:absolute;right:10px;top:10px;background:#102339dd;border:2px solid #80e5e5;color:white;padding:5px 10px;cursor:pointer;font:inherit}
 body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+
+/* HUD cảm ứng, bố cục gợi liên tưởng MOBA. Đơn vị u được giới hạn theo kích thước vùng an toàn. */
+@media (orientation:landscape){
+ body.touch-ui #play{--u:40px}
+ body.touch-ui #minimap{left:calc(env(safe-area-inset-left, 0px) + 5px);right:auto;top:calc(env(safe-area-inset-top, 0px) + 5px);width:calc(var(--u)*2);height:calc(var(--u)*2);opacity:.9}
+ body.touch-ui #hud{left:auto;right:calc(env(safe-area-inset-right, 0px) + 4px);top:calc(env(safe-area-inset-top, 0px) + var(--u)*.78);width:calc(var(--u)*4.2);padding:2px;gap:2px;background:#06131bd9;border:1px solid #66afbd77;border-radius:7px}
+ body.touch-ui #hud-top{padding:0;overflow:visible;flex-wrap:wrap;gap:2px;justify-content:flex-end}
+ body.touch-ui .hchip,body.touch-ui .hchip b{font-size:clamp(9px,calc(var(--u)*.23),13px)!important;padding:1px 3px;gap:2px;line-height:1.05}
+ body.touch-ui #h-hearts{order:10;flex-basis:100%;max-width:none;max-height:none;text-align:right;font-size:clamp(9px,calc(var(--u)*.22),12px)!important;line-height:1.05;overflow:visible}
+ body.touch-ui #energywrap{height:4px;margin:0 3px 2px;order:2}
+ body.touch-ui #mission-guide{position:fixed;top:calc(env(safe-area-inset-top, 0px) + 4px);left:50%;transform:translateX(-50%);max-width:25vw!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.touch-ui #pausebtn,body.touch-ui #fovbtn,body.touch-ui #snd,body.touch-ui #mobile-settings{top:calc(env(safe-area-inset-top, 0px) + 4px);width:calc(var(--u)*.72);height:calc(var(--u)*.72);font-size:clamp(11px,calc(var(--u)*.35),17px);border-radius:7px}
+ body.touch-ui #mobile-settings{right:calc(env(safe-area-inset-right, 0px) + 3px)}
+ body.touch-ui #pausebtn{left:auto;right:calc(env(safe-area-inset-right, 0px) + var(--u)*.81)}
+ body.touch-ui #snd{right:calc(env(safe-area-inset-right, 0px) + var(--u)*1.59)}
+ body.touch-ui #fovbtn{right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.37)}
+ body.touch-ui #joy{left:calc(env(safe-area-inset-left, 0px) + var(--u)*.25);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.25);top:auto;width:calc(var(--u)*2.05);height:calc(var(--u)*2.05);will-change:transform}
+ body.touch-ui #joyknob{width:calc(var(--u)*.8);height:calc(var(--u)*.8);margin:calc(var(--u)*-.4) 0 0 calc(var(--u)*-.4)}
+ body.touch-ui #hotbar{position:absolute;inset:0;transform:none;display:block;pointer-events:none;z-index:9}
+ body.touch-ui #hotbar .hsep{display:none}
+ body.touch-ui #hotbar .wslot{position:absolute;pointer-events:auto;width:calc(var(--u)*.82);height:calc(var(--u)*.82);border-radius:50%;padding:1px;font-size:9px}
+ body.touch-ui #hotbar .wslot .wic{font-size:clamp(13px,calc(var(--u)*.42),22px);line-height:1}
+ body.touch-ui #hotbar .wslot .wnm{font-size:clamp(7px,calc(var(--u)*.17),9px)}
+ body.touch-ui #hotbar .wslot .wkey{display:none}
+ body.touch-ui #hotbar .wslot .wct{font-size:clamp(7px,calc(var(--u)*.17),10px);padding:0 2px}
+ body.touch-ui #w-gun{right:calc(env(safe-area-inset-right, 0px) + var(--u)*1.15);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*2.56)}
+ body.touch-ui #w-knife{right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.07);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*2.56)}
+ body.touch-ui #btn-reload{right:calc(env(safe-area-inset-right, 0px) + var(--u)*3.43);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*1.48)}
+ body.touch-ui #btn-inventory{right:calc(env(safe-area-inset-right, 0px) + var(--u)*3.43);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.55)}
+ body.touch-ui #btn-use{position:absolute;right:calc(env(safe-area-inset-right, 0px) + var(--u)*.95);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*1.06);width:calc(var(--u)*1.36);height:calc(var(--u)*1.36);font-size:clamp(10px,calc(var(--u)*.25),15px)}
+ body.touch-ui #btn-aim{position:absolute;right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.55);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*1.48);width:calc(var(--u)*.82);height:calc(var(--u)*.82);font-size:clamp(8px,calc(var(--u)*.19),11px)}
+ body.touch-ui #actionbtns,body.touch-ui #abilitybtns{position:absolute;inset:0;display:block;pointer-events:none}
+ body.touch-ui #actionbtns .abtn,body.touch-ui #abilitybtns .abtn2{position:absolute;pointer-events:auto;width:calc(var(--u)*.82);height:calc(var(--u)*.82);font-size:clamp(7px,calc(var(--u)*.17),10px);gap:0}
+ body.touch-ui #actionbtns .ic,body.touch-ui #abilitybtns .ic{font-size:clamp(12px,calc(var(--u)*.35),18px)}
+ body.touch-ui #btn-recharge{right:calc(env(safe-area-inset-right, 0px) + var(--u)*2.55);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.55)}
+ body.touch-ui #btn-view{right:calc(env(safe-area-inset-right, 0px) + var(--u)*.18);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*2.56)}
+ body.touch-ui #btn-dash{right:calc(env(safe-area-inset-right, 0px) + var(--u)*4.42);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.22)}
+ body.touch-ui #btn-freeze{right:calc(env(safe-area-inset-right, 0px) + var(--u)*5.34);bottom:calc(env(safe-area-inset-bottom, 0px) + var(--u)*.22)}
+ body.touch-ui #statusrow{top:calc(var(--u)*2.25);left:5px;right:auto;max-width:calc(var(--u)*2.4)}
+ body.touch-ui #zone-hint,body.touch-ui #wselinfo{bottom:calc(var(--u)*1.2);max-width:25vw}
+ body.touch-ui #element-info{top:calc(var(--u)*2.6);right:5px;max-width:calc(var(--u)*4);font-size:clamp(10px,calc(var(--u)*.24),13px)}
+ body.touch-ui #bossbar{top:calc(var(--u)*.9);width:min(28vw,220px)}
+ body.touch-ui #training-guide{left:calc(var(--u)*2.2);top:calc(var(--u)*1.5);max-width:27vw}
+}
+#mobile-settings{display:none;position:absolute;z-index:10;align-items:center;justify-content:center;background:#102a3de8;color:white;border:1px solid #7dd3fc;cursor:pointer}
+@media(orientation:landscape){body.touch-ui #play.on #mobile-settings{display:flex}}
 </style>
 
 </head>
@@ -641,7 +687,7 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 <label>🔊 Âm thanh <input id="set-sound" type="checkbox"></label><label>🎵 Nhạc nền <input id="set-music" type="checkbox"></label><label>🔈 Âm lượng <input id="set-volume" type="range" min="0" max="100" step="5"></label>
 <label>🎨 Giao diện <select id="set-theme"><option value="dark">Tối</option><option value="light">Sáng</option><option value="pink">Hồng</option><option value="gold">Vàng</option></select></label>
 <label>⚡ Đồ họa <select id="set-graphics"><option value="normal">Bình thường</option><option value="low">Giảm đồ họa</option><option value="ultra">Siêu giảm đồ họa</option></select></label>
-<label>📊 Hiện FPS <input id="set-fps" type="checkbox"></label><label>✨ Giảm rung và nhấp nháy <input id="set-motion" type="checkbox"></label>
+<label>📱 Kích thước GUI điện thoại <input id="set-mobileScale" type="range" min="75" max="125" step="5"><output id="mobile-scale-value">100%</output></label><p class="small">Tự giới hạn theo màn hình để các cụm không chồng nhau; áp dụng sau khi đóng cài đặt.</p><label>📊 Hiện FPS <input id="set-fps" type="checkbox"></label><label>✨ Giảm rung và nhấp nháy <input id="set-motion" type="checkbox"></label>
 <p class="small">Chỉ lưu trên trình duyệt này; không thay đổi dữ liệu chung của lớp.</p><button class="abtn3 red" id="set-reset">Xóa cài đặt và thành tựu trên máy</button> <button class="abtn3" id="set-close">Đóng</button></div></div>
 <div id="level-loading" role="dialog" aria-modal="true" aria-labelledby="load-title">
  <div class="load-card"><div class="load-icon">⚛️</div><div class="load-title" id="load-title">Đang chuẩn bị mê cung</div><div class="load-bar" role="progressbar" aria-label="Tiến trình tải" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="load-fill" id="load-fill"></div></div><div id="load-percent">0%</div><p class="load-note" id="load-note" aria-live="polite">Đang chuẩn bị hình ảnh…</p><div class="load-actions"><button id="load-enter" class="load-primary" hidden>▶ Vào mê cung</button><button id="load-skip" class="load-secondary">Tiếp tục không chờ</button><button id="load-cancel" class="load-secondary">Hủy</button></div></div>
@@ -788,6 +834,7 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 
     <button id="snd" title="Âm thanh">🔊</button>
     <button id="pausebtn" title="Tạm dừng">⏸</button>
+    <button id="mobile-settings" aria-label="Cài đặt thiết bị" title="Cài đặt">⚙️</button>
     <button id="fovbtn" title="Chỉnh góc nhìn (FOV)">👁</button>
     <div id="fovpop">
       <label>👁 GÓC NHÌN (FOV): <b id="fovval">72°</b></label>
@@ -4986,6 +5033,7 @@ function clearRightAnswers(){
 
 function openQuiz(kind,entity){
   if(G.quizOpen||!G.running||G.over) return;
+  if(typeof window.resetVirtualJoystick==='function')window.resetVirtualJoystick();
   G.quizOpen=true; G.quizKind=kind;
   const spot=$('#training-spotlight');if(spot)spot.classList.remove('on');
   if(G.trainingState&&kind==='gun')G.trainingState.quiz=true;
@@ -5258,10 +5306,19 @@ function updateWeaponHints(){
 }
 window.updateWeaponHints=updateWeaponHints;
 
-const GSET_DEFAULT={sound:true,music:true,volume:55,theme:'dark',graphics:'normal',fps:false,motion:false};
+const GSET_DEFAULT={sound:true,music:true,volume:55,theme:'dark',graphics:'normal',fps:false,motion:false,mobileScale:100};
 let GSET=Object.assign({},GSET_DEFAULT,DB.get('mz_settings',{}));
 function graphicsCap(){return GSET.graphics==='ultra'?.35:GSET.graphics==='low'?.55:1;}
+function updateMobileLayout(){
+ const touch=isTouchDevice();document.body.classList.toggle('touch-ui',touch);
+ const pct=clamp(Number(GSET.mobileScale)||100,75,125),out=$('#mobile-scale-value');if(out)out.textContent=pct+'%';
+ // 9.15u horizontal clearance: joystick and skill buttons remain separated.
+ // 5.8u vertical clearance separates HUD from the weapon cluster.
+ const w=window.innerWidth,h=window.innerHeight,u=Math.max(1,Math.min(46*pct/100,(w-32)/9.4,(h-30)/5.8));
+ $('#play').style.setProperty('--u',u.toFixed(2)+'px');
+}
 function applySettings(){
+ updateMobileLayout();
  document.body.dataset.theme=['dark','light','pink','gold'].includes(GSET.theme)?GSET.theme:'dark';document.body.classList.toggle('reduce-motion',!!GSET.motion);
  AU.sfxOn=!!GSET.sound;AU.musicOn=!!GSET.sound&&!!GSET.music;
  if(AU.master)AU.master.gain.value=clamp(Number(GSET.volume)||0,0,100)/100;
@@ -5274,9 +5331,9 @@ function updateFps(dt){if(!GSET.fps)return;fpsTime+=dt;fpsFrames++;if(fpsTime>=.
 function openSettings(){
  const box=$('#settings-modal');if(G.running&&!G.paused&&!G.quizOpen)togglePause(true);
  for(const k of ['sound','music','fps','motion'])$('#set-'+k).checked=!!GSET[k];
- for(const k of ['volume','theme','graphics'])$('#set-'+k).value=GSET[k];box.classList.add('on');
+ for(const k of ['volume','theme','graphics','mobileScale'])$('#set-'+k).value=GSET[k];updateMobileLayout();box.classList.add('on');
 }
-function saveSettings(){for(const k of ['sound','music','fps','motion'])GSET[k]=$('#set-'+k).checked;for(const k of ['volume','theme','graphics'])GSET[k]=$('#set-'+k).value;DB.set('mz_settings',GSET);applySettings();}
+function saveSettings(){for(const k of ['sound','music','fps','motion'])GSET[k]=$('#set-'+k).checked;for(const k of ['volume','theme','graphics','mobileScale'])GSET[k]=$('#set-'+k).value;DB.set('mz_settings',GSET);applySettings();}
 function updateQuizHelpers(){
  const used=!quizCtx||quizCtx.done||quizCtx.helpUsed;
  $('#q-hint-btn').textContent='💡 Gợi ý ('+(G.hintUses||0)+')';$('#q-fifty-btn').textContent='🎲 50–50 ('+(G.fiftyUses||0)+')';
@@ -5801,10 +5858,10 @@ window.tryTapTarget=tryTapTarget;
 let tapX=0, tapY=0, tapT=0, tapMoved=true;
 CV.addEventListener('touchstart',e=>{
   /* bỏ qua nếu chạm vào joystick/nút (đã preventDefault ở đó) */
-  if(!e.touches[0]) return;
-  dragging=true; dragId=e.touches[0].identifier;
-  lastX=e.touches[0].clientX; lastY=e.touches[0].clientY;
-  tapX=e.touches[0].clientX; tapY=e.touches[0].clientY; tapT=performance.now(); tapMoved=false;
+  const t=e.changedTouches[0];if(!t||dragging)return;
+  dragging=true; dragId=t.identifier;
+  lastX=t.clientX; lastY=t.clientY;
+  tapX=t.clientX; tapY=t.clientY; tapT=performance.now(); tapMoved=false;
 },{passive:true});
 CV.addEventListener('touchmove',e=>{
   if(!dragging||!G.running||G.paused||G.quizOpen) return;
@@ -5818,12 +5875,10 @@ CV.addEventListener('touchmove',e=>{
   }
 },{passive:true});
 const endDrag=e=>{
-  dragging=false; dragId=null;
-  /* chạm nhẹ (không kéo) lên cửa khóa → mở quiz */
-  if(e&&e.changedTouches&&e.changedTouches[0]&&!tapMoved&&performance.now()-tapT<450){
-    const t0=e.changedTouches[0];
-    if(!tryTapTarget()) useWeapon();
-  }
+  if(!dragging||!e||!e.changedTouches||!Array.from(e.changedTouches).some(t=>t.identifier===dragId))return;
+  dragging=false;dragId=null;
+  // Touchcancel không được vô tình bắn hoặc mở rương.
+  if(e.type==='touchend'&&!tapMoved&&performance.now()-tapT<450){if(!tryTapTarget())useWeapon();}
   tapMoved=true;
 };
 CV.addEventListener('touchend',endDrag,{passive:true});
@@ -5880,59 +5935,28 @@ window.openDoorQuiz=openDoorQuiz;
    Lên = tiến, Xuống = lùi, Trái/Phải = đi ngang (xoay bằng cách kéo màn hình)
    ========================================================================== */
 (function(){
-  const joy=$('#joy'), knob=$('#joyknob');
-  if(!joy||!knob) return;
-  let active=false, cx=0, cy=0, R=44, touchId=null;
-
-  function measure(){
-    const r=joy.getBoundingClientRect();
-    cx=r.left+r.width/2; cy=r.top+r.height/2;
-    R=Math.max(28,(r.width||118)*0.36);
-  }
+  const joy=$('#joy'),knob=$('#joyknob');if(!joy||!knob)return;
+  let active=false,cx=0,cy=0,originX=0,originY=0,R=44,touchId=null,md=false;
+  function measure(){joy.style.transform='';const r=joy.getBoundingClientRect();originX=cx=r.left+r.width/2;originY=cy=r.top+r.height/2;R=Math.max(1,(r.width||118)*.36);}
   function apply(t){
-    const dx=t.clientX-cx, dy=t.clientY-cy;
-    const d=Math.hypot(dx,dy)||1;
-    const k=d>R?R/d:1;
-    knob.style.transform='translate('+(dx*k)+'px,'+(dy*k)+'px)';
-    /* chuẩn hoá: dy âm (kéo lên) = tiến; dx dương = sang phải */
-    const f=clamp(-dy/R,-1,1);
-    const s=clamp(dx/R,-1,1);
-    /* vùng chết nhỏ để không bị trôi */
-    G.touch.f=Math.abs(f)<0.14?0:f;
-    G.touch.s=Math.abs(s)<0.14?0:s;
-    G.touch.turn=0;
+    let dx=t.clientX-cx,dy=t.clientY-cy,d=Math.hypot(dx,dy);
+    // Khi ngón tay vượt bán kính, di chuyển cả đế để núm luôn dưới ngón tay.
+    if(d>R){const shift=(d-R)/d;cx+=dx*shift;cy+=dy*shift;dx=t.clientX-cx;dy=t.clientY-cy;d=R;}
+    joy.style.transform='translate('+(cx-originX)+'px,'+(cy-originY)+'px)';
+    knob.style.transform='translate('+dx+'px,'+dy+'px)';
+    const mag=Math.min(1,d/R),power=mag<.14?0:mag;
+    G.touch.f=d?(-dy/d)*power:0;G.touch.s=d?(dx/d)*power:0;G.touch.turn=0;
   }
-  function reset(){
-    active=false; touchId=null;
-    knob.style.transform='translate(0,0)';
-    G.touch.f=0; G.touch.s=0; G.touch.turn=0;
-  }
-  joy.addEventListener('touchstart',e=>{
-    e.preventDefault(); e.stopPropagation();
-    measure();
-    const t=e.changedTouches[0];
-    touchId=t.identifier; active=true;
-    apply(t);
-  },{passive:false});
-  joy.addEventListener('touchmove',e=>{
-    e.preventDefault(); e.stopPropagation();
-    if(!active) return;
-    for(const t of e.changedTouches){
-      if(t.identifier===touchId){ apply(t); break; }
-    }
-  },{passive:false});
-  joy.addEventListener('touchend',e=>{
-    e.preventDefault(); e.stopPropagation();
-    for(const t of e.changedTouches) if(t.identifier===touchId){ reset(); return; }
-  },{passive:false});
-  joy.addEventListener('touchcancel',reset,{passive:true});
-  /* rê chuột trên joystick (tiện test trên desktop) */
-  let md=false;
-  joy.addEventListener('mousedown',e=>{ e.preventDefault(); md=true; measure(); active=true; apply(e); });
-  window.addEventListener('mousemove',e=>{ if(md) apply(e); });
-  window.addEventListener('mouseup',()=>{ if(md){ md=false; reset(); } });
-  window.addEventListener('resize',measure);
-  window.addEventListener('orientationchange',()=>setTimeout(measure,250));
+  function reset(){active=false;touchId=null;md=false;joy.style.transform='';knob.style.transform='translate(0,0)';G.touch.f=0;G.touch.s=0;G.touch.turn=0;}
+  joy.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(active)return;measure();const t=e.changedTouches[0];if(!t)return;touchId=t.identifier;active=true;apply(t);},{passive:false});
+  joy.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();if(!active)return;for(const t of e.changedTouches)if(t.identifier===touchId){apply(t);break;}},{passive:false});
+  joy.addEventListener('touchend',e=>{e.preventDefault();e.stopPropagation();for(const t of e.changedTouches)if(t.identifier===touchId){reset();return;}},{passive:false});
+  joy.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)if(t.identifier===touchId){reset();break;}},{passive:true});
+  joy.addEventListener('mousedown',e=>{if(active)return;e.preventDefault();md=true;measure();active=true;apply(e);});
+  window.addEventListener('mousemove',e=>{if(md&&active)apply(e);});window.addEventListener('mouseup',()=>{if(md)reset();});
+  window.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+  window.addEventListener('resize',()=>{if(active)reset();});window.addEventListener('orientationchange',reset);
+  window.resetVirtualJoystick=reset;
 })();
 
 /* ==========================================================================
@@ -5971,6 +5995,7 @@ function relockIfPlaying(){
 window.relockIfPlaying=relockIfPlaying;
 
 function togglePause(force){
+  if(typeof window.resetVirtualJoystick==='function')window.resetVirtualJoystick();
   if(!G.running) return;
   G.paused=(force===undefined)?!G.paused:force;
   $('#quiz-pause').style.display=G.paused?'flex':'none';
@@ -6151,8 +6176,8 @@ function playStory(done){
  raf=requestAnimationFrame(draw);
 }
 function bind(){
-  $('#settings-home').onclick=openSettings;$('#settings-pause').onclick=openSettings;$('#set-close').onclick=()=>$('#settings-modal').classList.remove('on');
-  for(const k of ['sound','music','fps','motion','volume','theme','graphics'])$('#set-'+k).addEventListener('change',saveSettings);
+  $('#settings-home').onclick=openSettings;$('#settings-pause').onclick=openSettings;$('#mobile-settings').onclick=openSettings;$('#set-close').onclick=()=>$('#settings-modal').classList.remove('on');
+  for(const k of ['sound','music','fps','motion','volume','theme','graphics','mobileScale'])$('#set-'+k).addEventListener('change',saveSettings);$('#set-mobileScale').addEventListener('input',saveSettings);window.addEventListener('resize',updateMobileLayout);window.addEventListener('orientationchange',()=>setTimeout(updateMobileLayout,250));
   $('#set-reset').onclick=()=>{if(!confirm('Xóa cài đặt, FOV và thành tựu trên thiết bị này? Không xóa dữ liệu Google Sheets hay hàng chờ gửi.'))return;for(const k of ['mz_settings','mz_fov','mz_achievements']){try{localStorage.removeItem(k);}catch(e){}delete DB.mem[k];}GSET=Object.assign({},GSET_DEFAULT);setFOV(86,false);applySettings();openSettings();renderAchievements();};
   $('#q-hint-btn').onclick=()=>useQuizHelp('hint');$('#q-fifty-btn').onclick=()=>useQuizHelp('fifty');
   $('#load-enter').onclick=enterPreparedLevel;
