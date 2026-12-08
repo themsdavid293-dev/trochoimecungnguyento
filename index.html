@@ -1186,9 +1186,20 @@ async function flushOnline(){
  } }finally{sendingPending=false;}
  if(SRV.ready){await SRV.sync();refreshCommunityViews();}
 }
+let presenceWanted=null;
 async function presenceUpdate(active){
- if(presenceBusy||!SRV.protocolOK)return;presenceBusy=true;
- try{const result=await SRV.call('presence',{id:SESSION_ID,active:!!active});if(result&&result.ok&&Number.isFinite(result.data.online))SRV.onlineCount=result.data.online;SRV.badge();}finally{presenceBusy=false;}
+ presenceWanted=!!active;
+ if(presenceBusy||!SRV.protocolOK)return;
+ presenceBusy=true;
+ try{
+   while(presenceWanted!==null){
+     const value=presenceWanted;presenceWanted=null;
+     const result=await SRV.call('presence',{id:SESSION_ID,active:value});
+     if(result&&result.ok&&Number.isFinite(result.data.online))SRV.onlineCount=result.data.online;
+     else {presenceWanted=null;break;}
+     SRV.badge();
+   }
+ }finally{presenceBusy=false;}
 }
 function refreshCommunityViews(){
  refreshHome();if(document.getElementById('scr-result').classList.contains('on')){renderLB();renderComments();const el=$('#lb-plays');if(el)el.textContent=SRV.ready?fmtN(DB.get('mz_plays',0)):'—';}
@@ -6530,18 +6541,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   refreshHome();
   showScreen('scr-intro');
   SRV.badge();
-  SRV.sync().then(r=>{refreshCommunityViews();if(r&&r.ok)flushOnline();});
-  setInterval(()=>{
-    if(G.running&&!G.training)presenceUpdate(true);
-    SRV.sync().then(r=>{refreshCommunityViews();if(r&&r.ok)flushOnline();});
-  },30000);
-  window.addEventListener('online',()=>{SRV.sync().then(()=>{refreshCommunityViews();flushOnline();});});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)SRV.sync().then(()=>{refreshCommunityViews();flushOnline();});});
+  async function updateOnlineData(){
+    // Khi kết nối vừa khôi phục, đăng ký phiên trước khi đọc số dùng chung.
+    if(!SRV.protocolOK){const check=await SRV.sync();if(!check||!check.ok){refreshCommunityViews();return;}}
+    if(G.running&&!G.training)await presenceUpdate(true);
+    const r=await SRV.sync();refreshCommunityViews();if(r&&r.ok)flushOnline();
+  }
+  updateOnlineData();
+  setInterval(updateOnlineData,30000);
+  window.addEventListener('online',updateOnlineData);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateOnlineData();});
   if(window.__qcheck&&window.__qcheck.bad.length){
     console.warn('[QUESTION DATA]',window.__qcheck);
   }
 });
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66c2662dd36ddcc',t:'MTc5NjczNjg5MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66c2662dd36ddcc',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66c352d3a87ddc6',t:'MTc5NjczNzQ5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66c352d3a87ddc6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
