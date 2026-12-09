@@ -760,7 +760,7 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
           <li>🔪 <b>DAO</b>: trả lời câu <b>HƠI KHÓ</b> để nhận dao. Dao chịu <b>3 nhát</b> rồi gãy —
             trả lời lại câu HƠI KHÓ để thay dao. Dao gây sát thương theo cấp và có thể mở câu hỏi kết liễu.</li>
           <li>🎁 <b>KHO BÁU</b> xuất hiện ở <b>đường cùng</b> với tỉ lệ <b>40%</b>: Thuốc hỗ trợ · Thuốc hồi phục ·
-            Giáp · Dao sắt · Kiếm · Súng nâng cấp · Máy Kích Tim. Mỗi lõi Gợi ý và 50–50 có 5% cơ hội xuất hiện độc lập. Chạm vào rương để mở.</li>
+            Giáp · Dao sắt · Kiếm · Súng nâng cấp · Máy Kích Tim. Mỗi lõi Gợi ý và 50–50 có 5% cơ hội xuất hiện độc lập. Đứng gần rương và nhấn nút MỞ RƯƠNG để mở.</li>
           <li>🔒 <b>CỬA KHÓA</b> là một <b>bức tường chặn kín</b> lối sang khu khác. Nhấn thẳng vào cửa (hoặc nút 🔓)
             để trả lời câu <b>TRUNG BÌNH / HƠI KHÓ</b>. Khu xuất phát chỉ có quái dễ; qua cửa mới gặp quái khó.</li>
           <li>👾 7 loại quái: <b>Slime Ion · Cầu Gai · Xạ Thủ Cung · Súng Liên Thanh · Độc Tử · Hỏa Thần · Bình Nitrogen lỏng</b>.
@@ -823,9 +823,9 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
       <details class="game-info-details"><summary>📖 Thông tin trò chơi</summary><div id="game-wiki"></div></details>
       <details class="game-info-details"><summary>🏅 Thành tựu</summary><div id="achievement-list"></div><p class="small">Lưu trên trình duyệt này, không tính lượt tập. Phần thưởng điểm chỉ nhận một lần khi đạt mốc trong ván.</p></details>
       <div class="center">
-        <button class="btn btn-primary" id="btn-ready">🚀 CHƠI MỘT NGƯỜI</button> <button class="btn" id="btn-training">🎯 HƯỚNG DẪN TẬP CHƠI</button>
+        <button class="btn btn-primary" id="btn-ready">🚀 CHƠI MỘT NGƯỜI - LẤY GIẢI QUÁN QUÂN</button> <button class="btn" id="btn-training">🎯 HƯỚNG DẪN TẬP CHƠI</button>
       </div>
-      <div class="center" style="margin-top:8px"><button class="btn" id="btn-multi">👥 CHƠI NHIỀU NGƯỜI</button></div>
+      <div class="center" style="margin-top:8px"><button class="btn" id="btn-multi" style="background:#facc15;color:#231900;border-color:#fde047">👥 CHƠI NHIỀU NGƯỜI - GIẢI TRÍ</button></div>
       <div class="card"><h3>🏆 CHƠI NHIỀU NGƯỜI</h3><div id="multi-leaderboard" class="small">Đang tải…</div></div><p class="small center" style="margin-top:16px">Mẹo: giữ năng lượng trên 30% và ưu tiên nhặt ⚡ trước khi phá cổng.</p>
       <div class="center" style="margin-top:8px">
         <button class="abtn3" id="settings-home">⚙️ Cài đặt</button> <button class="abtn3" id="btn-admin-open" style="font-size:11px;opacity:.8">⚙️ Quản trị</button>
@@ -889,7 +889,7 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
       <p class="small" style="margin-top:6px">Hẹp (55°) = zoom xa nhất, thấy quái & cửa từ rất xa · Rộng (120°) = quan sát nhiều hướng</p>
     </div>
     <div id="element-info" aria-live="off"></div>
-    <div id="door-prompt"><button id="btn-door">🔓 NHẤN ĐỂ MỞ CỬA</button></div>
+    <div id="door-prompt"><button id="btn-door">🔓 NHẤN ĐỂ MỞ CỬA</button></div><div id="chest-prompt" style="display:none;position:absolute;z-index:20;left:50%;top:68%;transform:translateX(-50%)"><button class="abtn3" id="btn-chest">🎁 NHẤN ĐỂ MỞ RƯƠNG</button></div>
     <canvas id="minimap" width="150" height="150"></canvas>
     <div id="zone-hint">KHU MỚI</div>
     <div id="joy"><div id="joyknob"></div></div>
@@ -3668,7 +3668,7 @@ function drawMinimap(){
   G.gates.forEach(g=>{ if(!g.alive)return;
     MCTX.fillStyle='#f472b6'; MCTX.beginPath();
     MCTX.arc(ox+g.x*sc,oy+g.y*sc,3.2,0,6.28); MCTX.fill(); });
-  G.guards.forEach(g=>{ if(!g.alive)return;
+  [...G.guards,...(G.multiMonsters||[]).filter(m=>m.type!=='boss')].forEach(g=>{ if(!g.alive)return;
     const M=(typeof MONS!=='undefined'&&MONS[g.type]);
     MCTX.fillStyle=M?M.col:'#fb7185';
     MCTX.beginPath(); MCTX.arc(ox+g.x*sc,oy+g.y*sc,2.4,0,6.28); MCTX.fill(); });
@@ -3677,9 +3677,10 @@ function drawMinimap(){
   if(typeof ROOM!=='undefined'&&ROOM.cx){
     MCTX.strokeStyle='rgba(167,139,250,.85)'; MCTX.lineWidth=1;
     MCTX.beginPath(); MCTX.arc(ox+ROOM.cx*sc,oy+ROOM.cy*sc,ROOM.r*sc,0,6.28); MCTX.stroke();
-    if(G.boss&&G.boss.alive&&G.boss.hp>0){
+    const shownBoss=G.multiMode?(G.multiMonsters||[]).find(m=>m.type==='boss'):G.boss;
+    if(shownBoss&&shownBoss.alive&&shownBoss.hp>0){
       MCTX.fillStyle='#a78bfa';
-      MCTX.beginPath(); MCTX.arc(ox+G.boss.x*sc,oy+G.boss.y*sc,3.2,0,6.28); MCTX.fill();
+      MCTX.beginPath(); MCTX.arc(ox+shownBoss.x*sc,oy+shownBoss.y*sc,3.2,0,6.28); MCTX.fill();
     }
   }
   const px=ox+G.player.x*sc, py=oy+G.player.y*sc;
@@ -4419,15 +4420,7 @@ function update(dt){
     }
   }
 
-  /* ---------- KHO BÁU: chạm để mở ---------- */
-  for(const t of G.treasures||[]){
-    if(!t.alive) continue;
-    if(Math.hypot(t.x-p.x,t.y-p.y)<0.95){
-      openTreasure(t);      /* mở trước (hàm kiểm tra t.alive) */
-      t.alive=false;
-      return;
-    }
-  }
+  /* Rương chỉ mở khi người chơi chủ động nhấn nút. */
 
   /* ---------- CỬA KHÓA / CỬA BOSS ---------- */
   G.nearGate=findNearbyDoor();
@@ -4437,6 +4430,7 @@ function update(dt){
     if(g.openProgress>=1){g.alive=false;g.open=true;g.opening=false;}
   }
   updateDoorPrompt();
+  const cprompt=$('#chest-prompt'), nearChest=(G.treasures||[]).find(t=>t.alive&&Math.hypot(t.x-p.x,t.y-p.y)<1.8);G.nearChest=nearChest||null;cprompt.style.display=nearChest&&!G.lootOpen&&!G.quizOpen?'block':'none';
 
   /* ---------- BẪY GAI: mất máu + hất lùi ---------- */
   for(const tr of G.traps){
@@ -5533,13 +5527,13 @@ function startGame(name,cls,training=false){
   SFX.start(); musicStart();
   updHUD();
   updWeaponUI(); updStatusUI();
-  zoneHint('🎯 NHẶT RƯƠNG KHO BÁU · TRẢ LỜI CÂU HỎI ĐỂ CÓ DAO & ĐẠN!');
+  if(!G.multiMode)zoneHint('🎯 TÌM RƯƠNG KHO BÁU · TRẢ LỜI CÂU HỎI ĐỂ CÓ DAO & ĐẠN!');
   /* lời mời đầu trận: nhấn DAO sẽ hỏi câu HƠI KHÓ để nhận dao */
   updateWeaponHints();
   if(G.rafId) cancelAnimationFrame(G.rafId);
   loop();
 
-  if(G.training)return;
+  if(G.training||G.multiMode)return;
   presenceUpdate(true);
 }
 
@@ -5725,7 +5719,7 @@ document.addEventListener('keydown',e=>{
   if((e.code==='Space'||k===' ')&&G.running&&!G.paused&&!G.quizOpen&&!G.lootOpen){e.preventDefault();if(!e.repeat)doJump();return;}
   /* --- PHÍM TẮT KỸ NĂNG (bắt buộc có, vì khi khoá chuột không bấm được nút) --- */
   if(k==='v'){e.preventDefault();if(!e.repeat)toggleAim();return;}
-  if(k==='e'){ e.preventDefault(); if(!e.repeat && !openDoorQuiz()) openInventory(); return; }
+  if(k==='e'){ e.preventDefault(); if(!e.repeat && !openDoorQuiz() && !openNearbyChest()) openInventory(); return; }
   if(k==='q'){ e.preventDefault(); if(!e.repeat) abilityDash(); return; }
   if(k==='f'){ e.preventDefault(); if(!e.repeat) abilityFreeze(); return; }
   /* --- PHÍM R: NẠP ĐẠN / THAY DAO (mở bảng câu hỏi) --- */
@@ -5965,7 +5959,7 @@ function tryTapTarget(){
   if(!tg) return false;
   if(tg.kind==='chest'){
     const t=tg.o;
-    if(Math.hypot(t.x-G.player.x,t.y-G.player.y)<2.4){ openTreasure(t); t.alive=false; return true; }
+    if(Math.hypot(t.x-G.player.x,t.y-G.player.y)<1.8){ return openNearbyChest(); }
   }
   return false;
 }
@@ -7010,7 +7004,19 @@ function buildSharedWorld(maze,seed,spawns){
  const kinds=['slime','spikes','archer','gunner','toxiner','pyro','cryo'],health={slime:3,spikes:4,archer:4,gunner:5,toxiner:5,pyro:6,cryo:6};const monsters={};
  for(let i=0;i<Math.min(15,open.length);i++){const type=kinds[Math.floor(rand()*kinds.length)],p=open[i];monsters['m'+i]={x:p.x,y:p.y,type,hp:health[type],maxHp:health[type],alive:true};}
  const chests={},loot=['potion_s','potion_l','armor','gun2','totem'];for(let i=0;i<ends.length;i++)if(rand()<.4){const p=ends[i],items={};items.a=loot[Math.floor(rand()*loot.length)];items.b=loot[Math.floor(rand()*loot.length)];if(rand()<.05)items.h='hint_token';if(rand()<.05)items.f='fifty_token';chests['c'+i]={x:p.x,y:p.y,items};}
- const position=open[Math.min(open.length-1,Math.floor(open.length*.7))]||{x:1.5,y:1.5};return {monsters,chests,boss:{x:position.x,y:position.y,hp:BOSS_HP,maxHp:BOSS_HP,alive:true,type:'boss'}};
+ const position={x:maze[0].length-5.5,y:maze.length-5.5};return {monsters,chests,boss:{x:position.x,y:position.y,hp:BOSS_HP,maxHp:BOSS_HP,alive:true,type:'boss'}};
+}
+function makeBossRoom(grid){
+ const h=grid.length,w=grid[0].length,cx=w-5.5,cy=h-5.5,r=3.1;
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)if(Math.hypot(x+.5-cx,y+.5-cy)<=r)grid[y][x]=0;
+ // Hành lang rộng một ô nối phòng đến mạng mê cung cũ ở phía tây.
+ const row=Math.floor(cy),col=Math.floor(cx);for(let x=col;x>=1;x--){if(x<col-4&&grid[row][x]===0)break;grid[row][x]=0;}
+ return {cx,cy,r};
+}
+function nextMazeStep(grid,x,y,tx,ty){
+ const sx=Math.floor(x),sy=Math.floor(y),ex=Math.floor(tx),ey=Math.floor(ty),q=[[ex,ey]],parents=new Map(),seen=new Set([ex+','+ey]);
+ for(let i=0;i<q.length;i++){const [cx,cy]=q[i];if(cx===sx&&cy===sy)break;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,k=nx+','+ny;if(seen.has(k)||!isOpen(grid,nx+.5,ny+.5))continue;seen.add(k);parents.set(k,[cx,cy]);q.push([nx,ny]);}}
+ const n=parents.get(sx+','+sy);return n?{x:n[0]+.5,y:n[1]+.5}:null;
 }
 function edgeSpawns(grid,count){
  const h=grid.length,w=grid[0].length,candidates=[];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)if(grid[y][x]===0&&Math.min(x,y,w-1-x,h-1-y)<=2)candidates.push({x:x+.5,y:y+.5});
@@ -7036,9 +7042,9 @@ function simulateWorld(room,id,now){
  if(room.status!=='playing'||room.host!==id)return false;const previous=room.worldTick||now,dt=Math.max(0,Math.min(1,(now-previous)/1000));room.worldTick=now;
  const targets=Object.entries(room.players||{}).filter(([,p])=>p.alive&&Number.isFinite(p.x));
  for(const m of [...Object.values(room.monsters||{}),room.boss].filter(Boolean)){
-  if(!m.alive||!targets.length)continue;const visible=targets.map(([uid,p])=>({uid,p,d:Math.hypot(p.x-m.x,p.y-m.y)})).filter(a=>a.d<10&&lineOfSight(room.maze,m.x,m.y,a.p.x,a.p.y)).sort((a,b)=>a.d-b.d)[0];if(!visible)continue;
+  if(!m.alive||!targets.length)continue;const visible=targets.map(([uid,p])=>({uid,p,d:Math.hypot(p.x-m.x,p.y-m.y)})).filter(a=>a.d<12).sort((a,b)=>a.d-b.d)[0];if(!visible)continue;
   const target=visible.p,range=m.type==='boss'?4:(['archer','gunner','cryo','pyro'].includes(m.type)?4:1.1),speed=m.type==='boss'?1.3:1;
-  if(visible.d>Math.max(1,range*.7)){const nx=m.x+(target.x-m.x)/visible.d*speed*dt,ny=m.y+(target.y-m.y)/visible.d*speed*dt;if(isOpen(room.maze,nx,m.y))m.x=nx;if(isOpen(room.maze,m.x,ny))m.y=ny;}
+  if(visible.d>Math.max(1,range*.7)){const dest=lineOfSight(room.maze,m.x,m.y,target.x,target.y)?target:nextMazeStep(room.maze,m.x,m.y,target.x,target.y);if(dest){const d=Math.hypot(dest.x-m.x,dest.y-m.y)||1,step=Math.min(d,speed*dt),nx=m.x+(dest.x-m.x)/d*step,ny=m.y+(dest.y-m.y)/d*step;if(isOpen(room.maze,nx,m.y))m.x=nx;if(isOpen(room.maze,m.x,ny))m.y=ny;}}
   if(m.type==='boss'){
    const phase=m.hp<=100?2:m.hp<=200?1:0;m.rage=phase>0;m.pattern=(m.pattern||0)%3;
    if(now-(m.lastAttack||0)>Math.max(850,1800-phase*350)){
@@ -7046,7 +7052,7 @@ function simulateWorld(room,id,now){
     if(pattern===2&&visible.d<7){const leap=Math.min(2.5,Math.max(0,visible.d-1));const nx=m.x+(target.x-m.x)/visible.d*leap,ny=m.y+(target.y-m.y)/visible.d*leap;if(lineOfSight(room.maze,m.x,m.y,nx,ny)&&isOpen(room.maze,nx,ny)){m.x=nx;m.y=ny;}}
     for(const [,p] of targets){const d=Math.hypot(p.x-m.x,p.y-m.y),reach=pattern===0?7:pattern===1?3.5:1.7;if(d>reach||!lineOfSight(room.maze,m.x,m.y,p.x,p.y)||(pattern===1&&p.z>.45))continue;if(pattern===0&&p!==target)continue;p.hp=Math.max(0,p.hp-(pattern===0?5:pattern===1?7:9)-phase);if(!p.hp){p.alive=false;p.respawnAt=now+3000;}}
    }
-  }else if(visible.d<=range&&now-(m.lastAttack||0)>1500&&!(target.z>.45&&['slime','spikes','archer','gunner'].includes(m.type))){m.lastAttack=now;target.hp=Math.max(0,target.hp-2);if(!target.hp){target.alive=false;target.respawnAt=now+3000;}}
+  }else if(visible.d<=range&&lineOfSight(room.maze,m.x,m.y,target.x,target.y)&&now-(m.lastAttack||0)>1500&&!(target.z>.45&&['slime','spikes','archer','gunner'].includes(m.type))){m.lastAttack=now;target.hp=Math.max(0,target.hp-2);if(!target.hp){target.alive=false;target.respawnAt=now+3000;}}
  }
  return true;
 }
@@ -7054,7 +7060,7 @@ function assignChest(room,id,items){if(!/^[A-Za-z0-9_-]+$/.test(id)||room.chests
 function endByClock(room,now){if(room.status!=='playing'||!room.startedAt||now-room.startedAt<180000)return false;return finish(room);}
 function rank(room){return Object.entries(room.players).map(([id,p])=>({id,...p})).sort((a,b)=>b.score-a.score||b.pvpKills-a.pvpKills||b.monsterKills-a.monsterKills||a.id.localeCompare(b.id));}
 function finish(room){if(room.status!=='playing')return false;room.status='finished';room.result=rank(room);return true;}
-globalThis.MultiplayerEngine={generateMaze,buildSharedWorld,edgeSpawns,createRoom,join,begin,takeItem,hurtPlayer,hurtMonster,movePlayer,fireAtPlayer,revivePlayer,simulateWorld,assignChest,endByClock,lineOfSight,rank,finish,BOSS_HP};
+globalThis.MultiplayerEngine={generateMaze,makeBossRoom,buildSharedWorld,edgeSpawns,createRoom,join,begin,takeItem,hurtPlayer,hurtMonster,movePlayer,fireAtPlayer,revivePlayer,simulateWorld,assignChest,endByClock,lineOfSight,rank,finish,BOSS_HP};
 
 })();
 (function(){
@@ -7089,7 +7095,7 @@ class RoomService {
  async create(code,name,cls,capacity){const room=engine.createRoom(this.id,capacity);engine.join(room,this.id,name,cls);room.createdAt=Date.now();room.players[this.id].lastSeen=room.createdAt;const result=await this.t.transaction(this.path(code),old=>old?undefined:room);if(!result.committed)throw Error('Mã phòng đã tồn tại.');return result.data;}
  async join(code,name,cls){let error='Phòng không còn chỗ hoặc đã bắt đầu.';const result=await this.t.transaction(this.path(code),old=>{if(!old){error='Phòng không tồn tại.';return;}if(!engine.join(old,this.id,name,cls))return;old.players[this.id].lastSeen=Date.now();return old;});if(!result.committed)throw Error(error);return result.data;}
  async leave(code){return this.t.transaction(this.path(code),old=>{if(!old||!old.players?.[this.id])return;delete old.players[this.id];const ids=Object.keys(old.players);if(!ids.length)return null;if(old.host===this.id)old.host=ids[0];return old;});}
- async start(code,seed){const result=await this.t.transaction(this.path(code),old=>{if(!old)return;const maze=engine.generateMaze(seed),spots=engine.edgeSpawns(maze,Object.keys(old.players||{}).length);if(!engine.begin(old,this.id,spots))return;old.maze=maze;old.seed=seed;const world=engine.buildSharedWorld(maze,seed,spots);old.monsters=world.monsters;old.chests=world.chests;old.boss=world.boss;old.startedAt=Date.now();return old;});if(!result.committed)throw Error('Cần ít nhất 2 người và chỉ chủ phòng được bắt đầu.');return result.data;}
+ async start(code,seed){const result=await this.t.transaction(this.path(code),old=>{if(!old)return;const maze=engine.generateMaze(seed);const bossRoom=engine.makeBossRoom(maze);const spots=engine.edgeSpawns(maze,Object.keys(old.players||{}).length);if(!engine.begin(old,this.id,spots))return;old.maze=maze;old.bossRoom=bossRoom;old.seed=seed;const world=engine.buildSharedWorld(maze,seed,spots);old.monsters=world.monsters;old.chests=world.chests;old.boss=world.boss;old.startedAt=Date.now();return old;});if(!result.committed)throw Error('Cần ít nhất 2 người và chỉ chủ phòng được bắt đầu.');return result.data;}
  async take(code,chestId,itemId){let item=null;const result=await this.t.transaction(this.path(code),old=>{if(!old)return;item=engine.takeItem(old,this.id,chestId,itemId);return item===null?undefined:old;});return result.committed?item:null;}
  async move(code,state){const now=Date.now();return this.t.transaction(this.path(code),r=>r&&engine.movePlayer(r,this.id,state,now)?r:undefined);}
  async fire(code,target,damage){const now=Date.now();return this.t.transaction(this.path(code),r=>r&&engine.fireAtPlayer(r,this.id,target,damage,now)?r:undefined);}
@@ -7121,11 +7127,13 @@ globalThis.RoomService=RoomService;
  async function create(){if(busy)return;busy=true;try{const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(let tries=0;tries<5;tries++){let rand=new Uint8Array(6);crypto.getRandomValues(rand);const c=Array.from(rand,n=>chars[n%chars.length]).join('');try{await svc.create(c,player.name,player.cls,Number($('ml-capacity').value));watch(c);return;}catch(e){if(!e.message.includes('đã tồn tại'))throw e;}}throw Error('Không tạo được mã phòng mới.');}catch(e){status(e.message);}finally{busy=false;}}
  async function leave(){if(!code)return;const old=code;try{await svc.leave(old);if(stop)stop();stop=null;code=null;ended=false;$('ml-room').hidden=true;$('ml-browser').hidden=false;await refresh();}catch(e){status('Chưa rời được phòng: '+e.message);}}
 
+ function openChest(){const t=G.nearChest;if(!t||!G.running||G.paused||G.quizOpen||G.lootOpen||G.dead||G.pickup||Math.hypot(t.x-G.player.x,t.y-G.player.y)>=1.8)return false;openTreasure(t);if(!playing)t.alive=false;$('chest-prompt').style.display='none';return true;}
+ window.openNearbyChest=openChest;
  function launch(room){
   const me=room.players?.[id];if(!me||!room.maze){status('Không có vị trí người chơi hoặc mê cung.');return;}
-  playing=true;ended=false;finishing=false;showScreen('');startGame(player.name,player.cls,true);
+  playing=true;ended=false;finishing=false;G.multiMode=true;showScreen('');startGame(player.name,player.cls,false);
   G.training=false;G.trainingState=null;G.god=false;$('#training-guide').classList.remove('on');
-  G.maze=room.maze;G.h=room.maze.length;G.w=room.maze[0].length;G.player.x=me.x;G.player.y=me.y;G.player.z=0;
+  G.maze=room.maze;G.h=room.maze.length;G.w=room.maze[0].length;if(room.bossRoom){ROOM.cx=room.bossRoom.cx;ROOM.cy=room.bossRoom.cy;ROOM.r=room.bossRoom.r;}G.player.x=me.x;G.player.y=me.y;G.player.z=0;
   G.guards=[];G.gates=[];G.bossDoors=[];G.traps=[];G.orbs=[];G.treasures=[];G.hearts_items=[];G.boss=null;G.multiPeers=[];
   G.multiMonsters=[];G.multiAwarded=new Set();G.gun.ammo=60;G.knife.unlocked=false;G.knife.broken=true;G.weapon='gun';updWeaponUI();
   status('Đang chơi PvP.');syncState(room);if(listTimer)clearInterval(listTimer);
@@ -7145,7 +7153,7 @@ globalThis.RoomService=RoomService;
   if(room.status==='finished')finishScreen(room);else if(G.time<=0)finishTimed();
  }
  function finishTimed(){if(finishing||!code)return;finishing=true;svc.finishIfTime(code).catch(e=>status(e.message)).finally(()=>{setTimeout(()=>{finishing=false;},1500);});}
- function finishScreen(room){if(ended)return;ended=true;playing=false;G.running=false;G.over=true;hideDeathScreen();$('#d-respawn').hidden=false;$('#d-timer').hidden=false;cancelAnimationFrame(G.rafId);musicStop();$('#play').classList.remove('on');$('#joy').classList.remove('on');releaseLock();
+ function finishScreen(room){if(ended)return;ended=true;playing=false;G.multiMode=false;G.running=false;G.over=true;hideDeathScreen();$('#d-respawn').hidden=false;$('#d-timer').hidden=false;cancelAnimationFrame(G.rafId);musicStop();$('#play').classList.remove('on');$('#joy').classList.remove('on');releaseLock();
   $('bossbar').classList.remove('on');showScreen('scr-multilobby');$('ml-browser').hidden=true;$('ml-room').hidden=false;$('ml-room-title').textContent='🏆 KẾT QUẢ NHIỀU NGƯỜI';
   svc.publishResult(code,room).then(refreshMultiLeaderboard).catch(e=>status('Không lưu được bảng xếp hạng: '+e.message));
   const ranks=room.result||[];$('ml-members').innerHTML=ranks.map((p,i)=>'<div class="hlb">'+(i+1)+'. '+safe(p.name)+' · '+safe(p.score)+' điểm · '+safe(p.pvpKills)+' hạ người · '+safe(p.monsterKills)+' hạ quái</div>').join('');
@@ -7159,7 +7167,7 @@ globalThis.RoomService=RoomService;
  async function refreshMultiLeaderboard(){try{const rows=await svc.leaderboard();$('multi-leaderboard').innerHTML=rows.length?rows.map((p,i)=>'<div class="hlb">'+(i+1)+'. '+safe(p.name)+' · Cấp '+safe(p.level||1)+' · '+safe(p.score)+' điểm · '+safe(p.pvpKills)+' hạ người · '+safe(p.monsterKills)+' hạ quái</div>').join(''):'Chưa có kết quả nhiều người.';}catch(e){$('multi-leaderboard').textContent='Không tải được bảng nhiều người: '+e.message;}}
  const originalSelect=selectSlot;selectSlot=function(slot){if(playing&&slot===1){showToast('🔪 Dao bị tắt trong nhiều người','#fb7185');return;}return originalSelect.apply(this,arguments);};
  const originalEnd=endGame;endGame=function(reason){if(!playing)return originalEnd.apply(this,arguments);if(code&&reason==='time')finishTimed();if(reason==='quit'){playing=false;G.running=false;cancelAnimationFrame(G.rafId);$('#play').classList.remove('on');showScreen('scr-multilobby');status('Đã rời ván; phòng có thể cần dọn thủ công.');}return;};
- document.addEventListener('DOMContentLoaded',()=>{const single=$('btn-ready').onclick,go=$('btn-start').onclick;
+ document.addEventListener('DOMContentLoaded',()=>{$('btn-chest').onclick=openChest;const single=$('btn-ready').onclick,go=$('btn-start').onclick;
   refreshMultiLeaderboard();$('adm-multi-clear').onclick=async()=>{if(!confirm('Xóa bảng xếp hạng nhiều người trên Firebase cho mọi thiết bị?'))return;try{await svc.clearLeaderboard();await refreshMultiLeaderboard();showToast('Đã xóa bảng nhiều người','#a3e635');}catch(e){showToast('Xóa thất bại: '+e.message,'#fb7185');}};
   $('btn-ready').onclick=function(e){mode=false;$('btn-start').textContent='▶ VÀO MÊ CUNG';single.call(this,e)};
   $('btn-multi').onclick=()=>{mode=true;showScreen('scr-login');$('btn-start').textContent='👥 VÀO PHÒNG CHỜ';};
@@ -7171,5 +7179,6 @@ globalThis.RoomService=RoomService;
 })();
 
 </script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a671cc39ecd18526',t:'MTc5Njc5NjExMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a671cc39ecd18526',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
