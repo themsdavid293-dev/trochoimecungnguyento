@@ -1135,18 +1135,19 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
           <tbody id="adm-lb"></tbody>
         </table>
         <div class="arow" style="margin-top:10px">
-          <input type="password" id="adm-export-password" placeholder="Mật khẩu dữ liệu/CSV riêng" autocomplete="off" aria-label="Mật khẩu dữ liệu và CSV riêng" style="max-width:210px">
           <button class="abtn3" id="adm-export-simple">⬇️ CSV đơn giản</button>
           <button class="abtn3" id="adm-export">⬇️ CSV nâng cao</button>
           <button class="abtn3" id="adm-copy">📋 Copy bảng điểm</button>
           <button class="abtn3 red" id="adm-clear-lb">🗑 Xoá bộ nhớ điểm trên máy</button>
           <button class="abtn3 red" id="adm-reset">♻️ Xóa dữ liệu cục bộ</button>
         </div>
+        <p class="small">Xuất CSV không cần mật khẩu. Bất kỳ ai có link API đều có thể xuất dữ liệu.</p>
         <div class="arow" style="margin-top:10px;flex-wrap:wrap">
+          <input type="password" id="adm-export-password" placeholder="Mật khẩu xóa online" autocomplete="off" aria-label="Mật khẩu xóa dữ liệu online" style="max-width:210px">
           <button class="abtn3 red" id="adm-online-lb">🗑 Xóa bảng xếp hạng online</button>
           <button class="abtn3 red" id="adm-online-all">⚠️ Reset dữ liệu online</button>
         </div>
-        <p class="small">Xóa online dùng mật khẩu xuất CSV riêng ở ô trên và ảnh hưởng mọi thiết bị. Hãy sao lưu trước. Dòng ✕ ở bảng chỉ xóa bản tạm trên máy này.</p>
+        <p class="small">Xóa online vẫn dùng mật khẩu dữ liệu riêng ở ô trên và ảnh hưởng mọi thiết bị. Hãy sao lưu trước. Dòng ✕ ở bảng chỉ xóa bản tạm trên máy này.</p>
       </div>
 
       <div class="apanel">
@@ -6662,10 +6663,8 @@ function adminBind(){
 
   /* --- dữ liệu --- */
   async function downloadOnlineCsv(advanced){
-    const field=$('#adm-export-password');let password=field.value;field.value='';
-    if(!password){admLog('Nhập mật khẩu xuất CSV riêng.');showToast('⚠️ Nhập mật khẩu xuất CSV','#fb7185');return;}
     admLog('Đang xuất CSV từ Google Sheets…');
-    const r=await GASBridge.call(advanced?'exportAdvanced':'exportSimple',{password});password='';
+    const r=await GASBridge.call(advanced?'exportAdvanced':'exportSimple',{});
     if(!r||!r.ok||!r.data||typeof r.data.csv!=='string'){const msg=r&&r.msg||'Không nhận được dữ liệu từ Sheets';admLog('Xuất CSV thất bại: '+msg);showToast('⚠️ '+msg,'#fb7185');return;}
     const url=URL.createObjectURL(new Blob([r.data.csv],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download=r.data.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
@@ -6768,6 +6767,5 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 });
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66d41426871aec4',t:'MTc5Njc0ODQ3Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66d41426871aec4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
