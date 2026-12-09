@@ -1143,11 +1143,10 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
         </div>
         <p class="small">Xuất CSV không cần mật khẩu. Bất kỳ ai có link API đều có thể xuất dữ liệu.</p>
         <div class="arow" style="margin-top:10px;flex-wrap:wrap">
-          <input type="password" id="adm-export-password" placeholder="Mật khẩu xóa online" autocomplete="off" aria-label="Mật khẩu xóa dữ liệu online" style="max-width:210px">
           <button class="abtn3 red" id="adm-online-lb">🗑 Xóa bảng xếp hạng online</button>
           <button class="abtn3 red" id="adm-online-all">⚠️ Reset dữ liệu online</button>
         </div>
-        <p class="small">Xóa online vẫn dùng mật khẩu dữ liệu riêng ở ô trên và ảnh hưởng mọi thiết bị. Hãy sao lưu trước. Dòng ✕ ở bảng chỉ xóa bản tạm trên máy này.</p>
+        <p class="small">Xóa online chỉ có một hộp xác nhận và ảnh hưởng mọi thiết bị. Ai có link API đều có thể xóa; hãy sao lưu trước. Dòng ✕ ở bảng chỉ xóa bản tạm trên máy này.</p>
       </div>
 
       <div class="apanel">
@@ -6397,7 +6396,7 @@ function adminOpen(){
   if(!ADM.ok) $('#adm-pass').focus();
   else refreshAdmin();
 }
-function adminClose(){ $('#adm-export-password').value='';$('#admin').classList.remove('on');ADM.open=false;ADM.ok=false;$('#admin-body').style.display='none';$('#admin-login').style.display='block';$('#adm-pass').value='';$('#adminfab').classList.remove('on'); }
+function adminClose(){$('#admin').classList.remove('on');ADM.open=false;ADM.ok=false;$('#admin-body').style.display='none';$('#admin-login').style.display='block';$('#adm-pass').value='';$('#adminfab').classList.remove('on'); }
 // Các chức năng quản trị tại trình duyệt chỉ là khóa giao diện, không phải xác thực máy chủ.
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#admin-body button');if(el&&!ADM.ok){e.preventDefault();e.stopImmediatePropagation();}},true);
 window.adminOpen=adminOpen; window.adminClose=adminClose;
@@ -6675,21 +6674,17 @@ function adminBind(){
   let onlineDeleteBusy=false;
   async function resetOnline(all){
     if(onlineDeleteBusy)return;
-    const field=$('#adm-export-password');let password=field.value;field.value='';
-    if(!password){showToast('⚠️ Nhập mật khẩu dữ liệu riêng','#fb7185');admLog('Chưa nhập mật khẩu dữ liệu riêng');return;}
     const scope=all?'điểm, lượt chơi, bình luận, đánh giá và người chơi thử nghiệm':'bảng điểm và người chơi thử nghiệm (kể cả đánh giá/bình luận thử nghiệm)';
-    if(!confirm('Thao tác sẽ XÓA ONLINE '+scope+' trên Google Sheets cho mọi thiết bị. Không thể hoàn tác trong game. Hãy sao lưu trước. Tiếp tục?')){password='';return;}
-    const phrase=all?'XOA TOAN BO':'XOA BANG DIEM';
-    if(prompt('Nhập chính xác '+phrase+' để xác nhận:')!==phrase){password='';admLog('Đã hủy xóa online');return;}
+    if(!confirm('Thao tác sẽ XÓA ONLINE '+scope+' trên Google Sheets cho mọi thiết bị. Không thể hoàn tác trong game. Hãy sao lưu trước. Tiếp tục?')){admLog('Đã hủy xóa online');return;}
     onlineDeleteBusy=true;
     try{
-      const r=await GASBridge.call(all?'resetOnline':'clearLeaderboard',{password,confirmation:phrase});password='';
+      const r=await GASBridge.call(all?'resetOnline':'clearLeaderboard',{});
       if(!r||!r.ok){admLog('Xóa online thất bại: '+(r&&r.msg||'Không nhận được xác nhận; hãy kiểm tra Sheet trước khi thử lại'));showToast('⚠️ Chưa xác nhận xóa online','#fb7185');return;}
       admLog('Đã xóa online: '+scope+'. Đang tải lại dữ liệu chung.');
       const sync=await SRV.sync();refreshAdmin();refreshCommunityViews();
       if(sync&&sync.ok)showToast('✅ Đã xóa online và đồng bộ lại','#a3e635');else showToast('⚠️ Đã xóa, nhưng chưa tải lại được dữ liệu chung','#fbbf24');
     }catch(e){admLog('Không xác nhận được kết quả; kiểm tra Sheet trước khi thử lại: '+e.message);}
-    finally{password='';onlineDeleteBusy=false;}
+    finally{onlineDeleteBusy=false;}
   }
   $('#adm-online-lb').onclick=()=>resetOnline(false);
   $('#adm-online-all').onclick=()=>resetOnline(true);
