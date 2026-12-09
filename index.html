@@ -678,6 +678,16 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 }
 #mobile-settings{display:none;position:absolute;z-index:10;align-items:center;justify-content:center;background:#102a3de8;color:white;border:1px solid #7dd3fc;cursor:pointer}
 @media(orientation:landscape){body.touch-ui #play.on #mobile-settings{display:flex}}
+
+#layout-editor{display:none;position:fixed;inset:0;z-index:350;background:#020a14f5;color:#e9faff;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:5px;overflow:auto}
+#layout-editor.on{display:flex}#layout-head{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:15px}
+#layout-head button{font:inherit;background:#194253;color:white;border:1px solid #92eaf4;border-radius:5px;padding:3px 9px;cursor:pointer}#layout-head button:disabled{opacity:.45}
+#layout-board{position:relative;flex:none;overflow:hidden;background:linear-gradient(#172f43,#0a1724);border:2px solid #7fbdc6;touch-action:none;user-select:none}
+#layout-board:after{content:'✛';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffffff88;pointer-events:none}
+.layout-static{position:absolute;background:#c4994255;border:1px dashed #f6d78099;color:#ffeca8;font-size:10px;text-align:center;pointer-events:none}
+.layout-control{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;padding:1px;background:#16546ae8;border:1px solid #b9f5ff;color:white;border-radius:50%;font:12px PixelVN,monospace;line-height:1;cursor:grab;touch-action:none;user-select:none;z-index:2}
+.layout-control.selected{outline:2px solid #ffe681;z-index:3}.layout-control.invalid{background:#a02a37;outline:2px solid #ff9393}
+#layout-message{font-size:12px;text-align:center;max-width:96vw;color:#c7eff4}
 </style>
 
 </head>
@@ -696,8 +706,15 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 <label>🌈 Hiệu ứng sàn boss <input id="set-gfxBoss" type="checkbox"></label>
 <label>🌒 Bóng viền màn hình <input id="set-gfxVignette" type="checkbox"></label>
 </details><p class="small">Chế độ tự động chỉ dùng dữ liệu kỹ thuật trình duyệt cung cấp và thời gian khung hình khi chơi; không gửi thông tin thiết bị lên máy chủ. Không phải máy nào cũng cung cấp RAM hoặc số lõi.</p>
+<label>🖱️ Độ nhạy chuột <input id="set-mouseSensitivity" type="range" min="25" max="250" step="5"><output id="mouse-sensitivity-value">100%</output></label>
+<label>👆 Độ nhạy xoay nhìn cảm ứng <input id="set-touchSensitivity" type="range" min="25" max="250" step="5"><output id="touch-sensitivity-value">100%</output></label>
+<button class="abtn3" id="set-layout">📱 Chỉnh vị trí nút điện thoại</button><p class="small" id="layout-fit-notice"></p><p class="small">Mở sơ đồ, kéo các nút rồi nhấn Lưu. Cần xoay ngang để xem bố cục dễ hơn.</p>
 <label>📱 Kích thước GUI điện thoại <input id="set-mobileScale" type="range" min="75" max="125" step="5"><output id="mobile-scale-value">100%</output></label><p class="small">Tự giới hạn theo màn hình để các cụm không chồng nhau; áp dụng sau khi đóng cài đặt.</p><label>📊 Hiện FPS <input id="set-fps" type="checkbox"></label><label>✨ Giảm rung và nhấp nháy <input id="set-motion" type="checkbox"></label>
 <p class="small">Chỉ lưu trên trình duyệt này; không thay đổi dữ liệu chung của lớp.</p><button class="abtn3 red" id="set-reset">Xóa cài đặt và thành tựu trên máy</button> <button class="abtn3" id="set-close">Đóng</button></div></div>
+<div id="layout-editor" role="dialog" aria-modal="true" aria-label="Chỉnh vị trí điều khiển điện thoại">
+ <div id="layout-head"><b>📱 BỐ TRÍ NÚT</b><button id="layout-reset">Mặc định</button><button id="layout-cancel">Hủy</button><button id="layout-save">Lưu bố trí</button></div>
+ <div id="layout-board" aria-label="Sơ đồ các nút điều khiển"></div><div id="layout-message">Kéo nút để đổi vị trí. Không thả chồng lên nút khác, bản đồ hoặc bảng thông số.</div>
+</div>
 <div id="level-loading" role="dialog" aria-modal="true" aria-labelledby="load-title">
  <div class="load-card"><div class="load-icon">⚛️</div><div class="load-title" id="load-title">Đang chuẩn bị mê cung</div><div class="load-bar" role="progressbar" aria-label="Tiến trình tải" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="load-fill" id="load-fill"></div></div><div id="load-percent">0%</div><p class="load-note" id="load-note" aria-live="polite">Đang chuẩn bị hình ảnh…</p><div class="load-actions"><button id="load-enter" class="load-primary" hidden>▶ Vào mê cung</button><button id="load-skip" class="load-secondary">Tiếp tục không chờ</button><button id="load-cancel" class="load-secondary">Hủy</button></div></div>
 </div>
@@ -5314,7 +5331,7 @@ function updateWeaponHints(){
 }
 window.updateWeaponHints=updateWeaponHints;
 
-const GSET_DEFAULT={sound:true,music:true,volume:55,theme:'dark',graphics:'auto',gfxVersion:1,gfxResolution:80,gfxRays:85,gfxDpr:'1',gfxRain:true,gfxBoss:true,gfxVignette:true,fps:false,motion:false,mobileScale:100};
+const GSET_DEFAULT={sound:true,music:true,volume:55,theme:'dark',graphics:'auto',gfxVersion:1,gfxResolution:80,gfxRays:85,gfxDpr:'1',gfxRain:true,gfxBoss:true,gfxVignette:true,fps:false,motion:false,mobileScale:100,mouseSensitivity:100,touchSensitivity:100,mobileLayout:{}};
 const storedGset=DB.get('mz_settings',{});let GSET=Object.assign({},GSET_DEFAULT,storedGset&&typeof storedGset==='object'?storedGset:{});
 // Cài đặt cũ "bình thường" chuyển sang tự động; giữ các lựa chọn giảm đồ họa cũ.
 if(!(storedGset&&storedGset.gfxVersion)&&GSET.graphics==='normal')GSET.graphics='auto';GSET.gfxVersion=1;
@@ -5346,9 +5363,11 @@ function updateMobileLayout(){
  const w=window.innerWidth,h=window.innerHeight,u=Math.max(1,Math.min(46*pct/100,(w-32)/9.4,(h-30)/5.8));
  $('#play').style.setProperty('--u',u.toFixed(2)+'px');
  const hudUnits={"--mobile-unit-neg-_4": -0.4, "--mobile-unit-_17": 0.17, "--mobile-unit-_18": 0.18, "--mobile-unit-_19": 0.19, "--mobile-unit-_22": 0.22, "--mobile-unit-_23": 0.23, "--mobile-unit-_24": 0.24, "--mobile-unit-_25": 0.25, "--mobile-unit-_35": 0.35, "--mobile-unit-_42": 0.42, "--mobile-unit-_55": 0.55, "--mobile-unit-_72": 0.72, "--mobile-unit-_78": 0.78, "--mobile-unit-_8": 0.8, "--mobile-unit-_81": 0.81, "--mobile-unit-_82": 0.82, "--mobile-unit-_9": 0.9, "--mobile-unit-_95": 0.95, "--mobile-unit-1_06": 1.06, "--mobile-unit-1_15": 1.15, "--mobile-unit-1_2": 1.2, "--mobile-unit-1_36": 1.36, "--mobile-unit-1_48": 1.48, "--mobile-unit-1_5": 1.5, "--mobile-unit-1_59": 1.59, "--mobile-unit-2": 2.0, "--mobile-unit-2_05": 2.05, "--mobile-unit-2_07": 2.07, "--mobile-unit-2_2": 2.2, "--mobile-unit-2_25": 2.25, "--mobile-unit-2_37": 2.37, "--mobile-unit-2_4": 2.4, "--mobile-unit-2_55": 2.55, "--mobile-unit-2_56": 2.56, "--mobile-unit-2_6": 2.6, "--mobile-unit-3_43": 3.43, "--mobile-unit-4": 4.0, "--mobile-unit-4_2": 4.2, "--mobile-unit-4_42": 4.42, "--mobile-unit-5_34": 5.34};for(const [key,factor] of Object.entries(hudUnits))$('#play').style.setProperty(key,(u*factor).toFixed(2)+'px');
+ applyMobileButtonLayout();
 }
 function applySettings(){
  updateMobileLayout();
+ $('#mouse-sensitivity-value').textContent=GSET.mouseSensitivity+'%';$('#touch-sensitivity-value').textContent=GSET.touchSensitivity+'%';
  document.body.dataset.theme=['dark','light','pink','gold'].includes(GSET.theme)?GSET.theme:'dark';document.body.classList.toggle('reduce-motion',!!GSET.motion);
  AU.sfxOn=!!GSET.sound;AU.musicOn=!!GSET.sound&&!!GSET.music;
  if(AU.master)AU.master.gain.value=clamp(Number(GSET.volume)||0,0,100)/100;
@@ -5363,9 +5382,9 @@ function updateFps(dt){if(!GSET.fps)return;fpsTime+=dt;fpsFrames++;if(fpsTime>=.
 function openSettings(){
  const box=$('#settings-modal');if(G.running&&!G.paused&&!G.quizOpen)togglePause(true);
  for(const k of ['sound','music','fps','motion','gfxRain','gfxBoss','gfxVignette'])$('#set-'+k).checked=!!GSET[k];
- for(const k of ['volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr'])$('#set-'+k).value=GSET[k];updateMobileLayout();graphicsStatus();box.classList.add('on');
+ for(const k of ['volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr','mouseSensitivity','touchSensitivity'])$('#set-'+k).value=GSET[k];updateMobileLayout();graphicsStatus();box.classList.add('on');
 }
-function saveSettings(){for(const k of ['sound','music','fps','motion','gfxRain','gfxBoss','gfxVignette'])GSET[k]=$('#set-'+k).checked;for(const k of ['volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr'])GSET[k]=$('#set-'+k).value;DB.set('mz_settings',GSET);applySettings();}
+function saveSettings(){for(const k of ['sound','music','fps','motion','gfxRain','gfxBoss','gfxVignette'])GSET[k]=$('#set-'+k).checked;for(const k of ['volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr','mouseSensitivity','touchSensitivity'])GSET[k]=$('#set-'+k).value;DB.set('mz_settings',GSET);applySettings();}
 function updateQuizHelpers(){
  const used=!quizCtx||quizCtx.done||quizCtx.helpUsed;
  $('#q-hint-btn').textContent='💡 Gợi ý ('+(G.hintUses||0)+')';$('#q-fifty-btn').textContent='🎲 50–50 ('+(G.fiftyUses||0)+')';
@@ -5759,7 +5778,9 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ pointerLocked=fal
    · Nhấn chuột TRÁI = dùng vật phẩm đang chọn (bắn súng / chém dao)
    ========================================================================== */
 let camYaw=0, camPitch=0, lookDecay=0;
-let pointerLocked=false, lockWanted=false, mouseSens=1.0;
+let pointerLocked=false, lockWanted=false;
+function mouseSensitivity(){return clamp(Number(GSET.mouseSensitivity)||100,25,250)/100;}
+function touchSensitivity(){return clamp(Number(GSET.touchSensitivity)||100,25,250)/100;}
 function isTouchDevice(){return (navigator.maxTouchPoints>0&&window.matchMedia&&matchMedia('(pointer: coarse)').matches)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');}
 function isPortraitPhone(){return isTouchDevice()&&window.innerHeight>window.innerWidth;}
 function updateOrientationGate(){
@@ -5834,15 +5855,15 @@ CV.addEventListener('mousemove',e=>{
   if(!G.running||G.paused||G.quizOpen||G.lootOpen||G.killAnim) return;
   const mx=e.movementX||0, my=e.movementY||0;
   /* Minecraft: đẩy chuột SANG PHẢI = quay sang PHẢI · đẩy LÊN = nhìn LÊN */
-  rotateBy(mx*0.0026*mouseSens);
-  pitchBy(-my*0.5*mouseSens);
+  rotateBy(mx*0.0026*mouseSensitivity());
+  pitchBy(-my*0.5*mouseSensitivity());
 });
 // Free cursor fallback for sandboxed iframe: movement inside the canvas rotates the camera.
 CV.addEventListener('mouseenter',()=>{freeMousePrev=null;});
 CV.addEventListener('mouseleave',()=>{freeMousePrev=null;mouseHeld=false;G.ads=false;});
 CV.addEventListener('mousemove',e=>{
   if(!freeMouseLook||pointerLocked||!G.running||G.paused||G.quizOpen||G.lootOpen||G.killAnim||G.over){freeMousePrev=null;return;}
-  if(freeMousePrev){rotateBy((e.clientX-freeMousePrev.x)*0.0026*mouseSens);pitchBy(-(e.clientY-freeMousePrev.y)*0.5*mouseSens);}
+  if(freeMousePrev){rotateBy((e.clientX-freeMousePrev.x)*0.0026*mouseSensitivity());pitchBy(-(e.clientY-freeMousePrev.y)*0.5*mouseSensitivity());}
   freeMousePrev={x:e.clientX,y:e.clientY};
 });
 window.addEventListener('blur',()=>{freeMousePrev=null;});
@@ -5904,8 +5925,8 @@ CV.addEventListener('touchmove',e=>{
   for(const t of e.touches){
     if(dragId!==null&&t.identifier!==dragId) continue;
     if(Math.hypot(t.clientX-tapX,t.clientY-tapY)>14) tapMoved=true;
-    rotateBy((t.clientX-lastX)*0.006);
-    pitchBy(-(t.clientY-lastY)*0.4);
+    rotateBy((t.clientX-lastX)*0.006*touchSensitivity());
+    pitchBy(-(t.clientY-lastY)*0.4*touchSensitivity());
     lastX=t.clientX; lastY=t.clientY;
     break;
   }
@@ -6189,6 +6210,83 @@ function setupClassPicker(selectId,searchId,countId,selected){
  updateClassOptions(selectId,searchId,countId,selected);
  $('#'+searchId).addEventListener('input',()=>updateClassOptions(selectId,searchId,countId));
 }
+
+/* Editor uses normalized center coordinates, not device pixels, to survive resizing. */
+const MOBILE_CONTROLS=[
+ ['joy','CẦN',2.05,'joy'],['btn-use','BẮN',1.36,'fire'],['w-gun','SÚNG',.82,'gun'],['w-knife','DAO',.82,'knife'],
+ ['btn-aim','NGẮM',.82,'aim'],['btn-reload','NẠP ĐẠN',.82,'reload'],['btn-inventory','BALO',.82,'inventory'],
+ ['btn-recharge','NĂNG LƯỢNG',.82,'recharge'],['btn-view','XOAY',.82,'view'],['btn-dash','LƯỚT',.82,'dash'],['btn-freeze','BĂNG',.82,'freeze'],
+ ['pausebtn','DỪNG',.72,'pause'],['mobile-settings','⚙',.72,'settings'],['snd','ÂM',.72,'sound'],['fovbtn','FOV',.72,'fov']
+];
+function mobileDesignSize(){let w=window.innerWidth,h=window.innerHeight;if(h>w){let t=w;w=h;h=t;}return {w:Math.max(1,w),h:Math.max(1,h)};}
+function mobileDesignUnit(w,h){return Math.max(1,Math.min(46*clamp(Number(GSET.mobileScale)||100,75,125)/100,(w-32)/9.4,(h-30)/5.8));}
+function mobileDefaultBoxes(w,h){
+ const u=mobileDesignUnit(w,h),out={};
+ const offsets={fire:[.95,1.06],gun:[1.15,2.56],knife:[2.07,2.56],aim:[2.55,1.48],reload:[3.43,1.48],inventory:[3.43,.55],recharge:[2.55,.55],view:[.18,2.56],dash:[4.42,.22],freeze:[5.34,.22]};
+ MOBILE_CONTROLS.forEach(([id,label,factor,kind])=>{let size=u*factor,x,y;if(kind==='joy'){x=u*.25+size/2;y=h-u*.25-size/2;}else if(offsets[kind]){x=w-u*offsets[kind][0]-size/2;y=h-u*offsets[kind][1]-size/2;}else{let right={settings:3,pause:u*.81,sound:u*1.59,fov:u*2.37}[kind];x=w-right-size/2;y=4+size/2;}out[id]={x:x/w,y:y/h,size};});return out;
+}
+function mobileLayoutBoxes(layout,w,h){
+ let boxes=mobileDefaultBoxes(w,h);if(!layout||typeof layout!=='object')return boxes;
+ for(const [id] of MOBILE_CONTROLS){const v=layout[id],b=boxes[id];if(v&&Number.isFinite(Number(v.x))&&Number.isFinite(Number(v.y))){b.x=clamp(Number(v.x),0,1);b.y=clamp(Number(v.y),0,1);}}
+ return boxes;
+}
+function mobileLayoutConflict(boxes,w,h){
+ const a=MOBILE_CONTROLS.map(([id])=>({id,b:boxes[id]}));
+ for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+  const p=a[i].b,q=a[j].b,px=p.x*w,py=p.y*h,qx=q.x*w,qy=q.y*h;
+  if(Math.abs(px-qx)<(p.size+q.size)/2-.5&&Math.abs(py-qy)<(p.size+q.size)/2-.5)return [a[i].id,a[j].id];
+ }
+ const u=mobileDesignUnit(w,h),reserved=[{x:5,y:5,w:2*u,h:2*u,name:'Bản đồ'},{x:w-4.2*u-4,y:.78*u+4,w:4.2*u,h:1.50*u,name:'Thông số'}];
+ for(const entry of a){const b=entry.b,half=b.size/2,x=b.x*w,y=b.y*h;
+  if(x-half<0||y-half<0||x+half>w||y+half>h)return [entry.id,'Ngoài màn hình'];
+  for(const r of reserved)if(x+half>r.x+1&&x-half<r.x+r.w-1&&y+half>r.y+1&&y-half<r.y+r.h-1)return [entry.id,r.name];
+ }
+ return null;
+}
+function applyMobileButtonLayout(){
+ const touch=document.body.classList.contains('touch-ui'),landscape=window.innerWidth>=window.innerHeight,w=window.innerWidth,h=window.innerHeight;
+ const layout=GSET.mobileLayout&&typeof GSET.mobileLayout==='object'?GSET.mobileLayout:{};
+ let boxes=mobileLayoutBoxes(layout,w,h),has=Object.keys(layout).length>0,conflict=touch&&landscape&&has&&mobileLayoutConflict(boxes,w,h);
+ for(const [id] of MOBILE_CONTROLS){const el=document.getElementById(id);if(!el)continue;
+  for(const property of ['left','top','right','bottom'])el.style.removeProperty(property);
+  if(touch&&landscape&&has&&!conflict){const b=boxes[id],half=b.size/2,pad=3;
+   const x=clamp(b.x*w,half+pad,w-half-pad)-half,y=clamp(b.y*h,half+pad,h-half-pad)-half;
+   el.style.setProperty('left',x.toFixed(2)+'px','important');el.style.setProperty('top',y.toFixed(2)+'px','important');el.style.setProperty('right','auto','important');el.style.setProperty('bottom','auto','important');
+  }
+ }
+ const msg=$('#layout-fit-notice');if(msg)msg.textContent=conflict?'Bố trí đã lưu không vừa màn hình hoặc kích thước hiện tại; tạm dùng mặc định. Hãy chỉnh lại sơ đồ hoặc giảm kích thước GUI.':'';
+}
+let layoutDraft=null,layoutGeom=null,layoutDrag=null;
+function renderLayoutEditor(){
+ const board=$('#layout-board'),msg=$('#layout-message');if(!layoutDraft)return;
+ const {w,h}=mobileDesignSize(),u=mobileDesignUnit(w,h),ratio=w/h;
+ // A reduced schematic preserving the actual landscape aspect ratio and relative sizes.
+ const bw=Math.max(100,Math.min(window.innerWidth-20,(window.innerHeight-100)*ratio,900)),bh=bw/ratio;
+ layoutGeom={w,h,bw,bh};board.style.width=bw+'px';board.style.height=bh+'px';board.innerHTML='';
+ function mark(x,y,ww,hh,label){const e=document.createElement('div');e.className='layout-static';e.textContent=label;e.style.left=(x/w*100)+'%';e.style.top=(y/h*100)+'%';e.style.width=(ww/w*100)+'%';e.style.height=(hh/h*100)+'%';board.appendChild(e);}
+ mark(5,5,2*u,2*u,'BẢN ĐỒ');mark(w-4.2*u-4,.78*u+4,4.2*u,1.50*u,'THÔNG SỐ');
+ const boxes=mobileLayoutBoxes(layoutDraft,w,h),collision=mobileLayoutConflict(boxes,w,h);
+ MOBILE_CONTROLS.forEach(([id,label])=>{const b=boxes[id],el=document.createElement('button');el.type='button';el.className='layout-control';el.dataset.control=id;el.textContent=label;el.setAttribute('aria-label','Di chuyển '+label);el.style.width=(b.size/w*bw)+'px';el.style.height=(b.size/h*bh)+'px';el.style.left=(b.x*bw-b.size/w*bw/2)+'px';el.style.top=(b.y*bh-b.size/h*bh/2)+'px';el.style.fontSize=Math.max(7,Math.min(12,b.size/w*bw*.22))+'px';if(collision&&collision.includes(id))el.classList.add('invalid');board.appendChild(el);});
+ $('#layout-save').disabled=!!collision;msg.textContent=collision?'Nút màu đỏ đang chồng lên nút khác hoặc vùng bản đồ/thông số. Kéo ra xa trước khi lưu.':'Kéo nút để đổi vị trí; dùng phím mũi tên nếu đang dùng bàn phím. Vị trí lưu riêng trên trình duyệt.';
+}
+function openLayoutEditor(){
+ const d=mobileDesignSize(),boxes=mobileLayoutBoxes(GSET.mobileLayout,d.w,d.h);layoutDraft={};for(const [id] of MOBILE_CONTROLS)layoutDraft[id]={x:boxes[id].x,y:boxes[id].y};
+ $('#layout-editor').classList.add('on');renderLayoutEditor();
+}
+function bindLayoutEditor(){
+ const board=$('#layout-board');
+ function move(e){if(!layoutDrag||e.pointerId!==layoutDrag.pointerId)return;const r=board.getBoundingClientRect(),{w,h}=layoutGeom,b=mobileLayoutBoxes(layoutDraft,w,h)[layoutDrag.id],margin=b.size/2+3;
+  const x=clamp((e.clientX-r.left)/r.width*w,margin,w-margin),y=clamp((e.clientY-r.top)/r.height*h,margin,h-margin);
+  layoutDraft[layoutDrag.id]={x:x/w,y:y/h};renderLayoutEditor();e.preventDefault();}
+ board.addEventListener('pointerdown',e=>{const target=e.target.closest('.layout-control');if(!target||!layoutDraft)return;layoutDrag={id:target.dataset.control,pointerId:e.pointerId};try{board.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();move(e);});
+ window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',e=>{if(layoutDrag&&e.pointerId===layoutDrag.pointerId)layoutDrag=null;});window.addEventListener('pointercancel',()=>{layoutDrag=null;});
+ board.addEventListener('keydown',e=>{const btn=e.target.closest('.layout-control');if(!btn||!layoutDraft)return;const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},d=dirs[e.key];if(!d)return;e.preventDefault();const {w,h}=layoutGeom,id=btn.dataset.control,b=mobileLayoutBoxes(layoutDraft,w,h)[id],margin=b.size/2+3;layoutDraft[id]={x:clamp(b.x*w+d[0]*5,margin,w-margin)/w,y:clamp(b.y*h+d[1]*5,margin,h-margin)/h};renderLayoutEditor();const next=board.querySelector('[data-control="'+id+'"]');if(next)next.focus();});
+ $('#layout-reset').onclick=()=>{const {w,h}=mobileDesignSize(),boxes=mobileDefaultBoxes(w,h);for(const [id] of MOBILE_CONTROLS)layoutDraft[id]={x:boxes[id].x,y:boxes[id].y};renderLayoutEditor();};
+ $('#layout-cancel').onclick=()=>{layoutDraft=null;layoutDrag=null;$('#layout-editor').classList.remove('on');};
+ $('#layout-save').onclick=()=>{if(!layoutDraft)return;const {w,h}=mobileDesignSize();if(mobileLayoutConflict(mobileLayoutBoxes(layoutDraft,w,h),w,h))return;GSET.mobileLayout=JSON.parse(JSON.stringify(layoutDraft));DB.set('mz_settings',GSET);layoutDraft=null;$('#layout-editor').classList.remove('on');applyMobileButtonLayout();};
+ window.addEventListener('resize',()=>{if(layoutDraft)renderLayoutEditor();});
+}
+
 function playStory(done){
  const overlay=$('#story-overlay'),canvas=$('#story-canvas'),x=canvas.getContext('2d'),caption=$('#story-caption');
  if(!x){done();return;}overlay.classList.add('on');let ended=false,elapsed=0,last=performance.now(),raf=0;const duration=GSET.motion?7:20;
@@ -6212,8 +6310,9 @@ function playStory(done){
  raf=requestAnimationFrame(draw);
 }
 function bind(){
-  $('#settings-home').onclick=openSettings;$('#settings-pause').onclick=openSettings;$('#mobile-settings').onclick=openSettings;$('#set-close').onclick=()=>$('#settings-modal').classList.remove('on');
-  for(const k of ['sound','music','fps','motion','volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr','gfxRain','gfxBoss','gfxVignette'])$('#set-'+k).addEventListener('change',saveSettings);for(const k of ['mobileScale','gfxResolution','gfxRays'])$('#set-'+k).addEventListener('input',saveSettings);window.addEventListener('resize',updateMobileLayout);window.addEventListener('orientationchange',()=>setTimeout(updateMobileLayout,250));
+  bindLayoutEditor();
+  $('#settings-home').onclick=openSettings;$('#settings-pause').onclick=openSettings;$('#mobile-settings').onclick=openSettings;$('#set-layout').onclick=openLayoutEditor;$('#set-close').onclick=()=>$('#settings-modal').classList.remove('on');
+  for(const k of ['sound','music','fps','motion','volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr','gfxRain','gfxBoss','gfxVignette','mouseSensitivity','touchSensitivity'])$('#set-'+k).addEventListener('change',saveSettings);for(const k of ['mobileScale','gfxResolution','gfxRays','mouseSensitivity','touchSensitivity'])$('#set-'+k).addEventListener('input',saveSettings);window.addEventListener('resize',updateMobileLayout);window.addEventListener('orientationchange',()=>setTimeout(updateMobileLayout,250));
   $('#set-reset').onclick=()=>{if(!confirm('Xóa cài đặt, FOV và thành tựu trên thiết bị này? Không xóa dữ liệu Google Sheets hay hàng chờ gửi.'))return;for(const k of ['mz_settings','mz_fov','mz_achievements']){try{localStorage.removeItem(k);}catch(e){}delete DB.mem[k];}GSET=Object.assign({},GSET_DEFAULT);setFOV(86,false);applySettings();openSettings();renderAchievements();};
   $('#q-hint-btn').onclick=()=>useQuizHelp('hint');$('#q-fifty-btn').onclick=()=>useQuizHelp('fifty');
   $('#load-enter').onclick=enterPreparedLevel;
