@@ -686,7 +686,16 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 <div id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div id="settings-card"><h2 id="settings-title">⚙️ Cài đặt thiết bị</h2>
 <label>🔊 Âm thanh <input id="set-sound" type="checkbox"></label><label>🎵 Nhạc nền <input id="set-music" type="checkbox"></label><label>🔈 Âm lượng <input id="set-volume" type="range" min="0" max="100" step="5"></label>
 <label>🎨 Giao diện <select id="set-theme"><option value="dark">Tối</option><option value="light">Sáng</option><option value="pink">Hồng</option><option value="gold">Vàng</option></select></label>
-<label>⚡ Đồ họa <select id="set-graphics"><option value="normal">Bình thường</option><option value="low">Giảm đồ họa</option><option value="ultra">Siêu giảm đồ họa</option></select></label>
+<label>⚡ Đồ họa <select id="set-graphics"><option value="auto">Tự động theo thiết bị</option><option value="custom">Tùy chỉnh nâng cao</option><option value="normal">Bình thường (cũ)</option><option value="low">Giảm (cũ)</option><option value="ultra">Siêu giảm (cũ)</option></select></label>
+<p class="small" id="graphics-status" aria-live="polite"></p>
+<details id="graphics-advanced"><summary>🛠️ Đồ họa nâng cao</summary><p class="small">Các điều chỉnh sau dùng khi chọn “Tùy chỉnh nâng cao”. Giảm thông số để máy mượt hơn.</p>
+<label>Độ phân giải khung hình <input id="set-gfxResolution" type="range" min="35" max="100" step="5"><output id="gfx-resolution-value"></output></label>
+<label>Chi tiết tia tường <input id="set-gfxRays" type="range" min="50" max="100" step="5"><output id="gfx-rays-value"></output></label>
+<label>Giới hạn mật độ điểm ảnh <select id="set-gfxDpr"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+<label>🌧️ Hiệu ứng mưa năng lượng <input id="set-gfxRain" type="checkbox"></label>
+<label>🌈 Hiệu ứng sàn boss <input id="set-gfxBoss" type="checkbox"></label>
+<label>🌒 Bóng viền màn hình <input id="set-gfxVignette" type="checkbox"></label>
+</details><p class="small">Chế độ tự động chỉ dùng dữ liệu kỹ thuật trình duyệt cung cấp và thời gian khung hình khi chơi; không gửi thông tin thiết bị lên máy chủ. Không phải máy nào cũng cung cấp RAM hoặc số lõi.</p>
 <label>📱 Kích thước GUI điện thoại <input id="set-mobileScale" type="range" min="75" max="125" step="5"><output id="mobile-scale-value">100%</output></label><p class="small">Tự giới hạn theo màn hình để các cụm không chồng nhau; áp dụng sau khi đóng cài đặt.</p><label>📊 Hiện FPS <input id="set-fps" type="checkbox"></label><label>✨ Giảm rung và nhấp nháy <input id="set-motion" type="checkbox"></label>
 <p class="small">Chỉ lưu trên trình duyệt này; không thay đổi dữ liệu chung của lớp.</p><button class="abtn3 red" id="set-reset">Xóa cài đặt và thành tựu trên máy</button> <button class="abtn3" id="set-close">Đóng</button></div></div>
 <div id="level-loading" role="dialog" aria-modal="true" aria-labelledby="load-title">
@@ -2597,11 +2606,10 @@ function effectiveFOV(){return FOV*(1-0.35*(G.adsBlend||0));}
 function zoomF(){ return (0.72/(effectiveFOV()||0.72))*VIEWDIST; }
 
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,GSET.graphics==='normal'?2:1);
+  DPR=Math.min(window.devicePixelRatio||1,graphicsDpr());
   VW=Math.max(1,CV.clientWidth||window.innerWidth);
   VH=Math.max(1,CV.clientHeight||window.innerHeight);
   /* giới hạn số điểm ảnh để mobile vẫn mượt */
-  if(VW*VH>(window.innerWidth<700?380000:1500000)) RS=Math.min(RS,0.75);
   RS=Math.min(RS,graphicsCap());
   CV.width=Math.max(2,Math.floor(VW*RS*DPR));
   CV.height=Math.max(2,Math.floor(VH*RS*DPR));
@@ -2848,7 +2856,7 @@ window.doorSegment=doorSegment;window.findNearbyDoor=findNearbyDoor;
 function castRays(){
   if(!TEX.built) buildTextures();
   const p=G.player;
-  const W=Math.max(120,Math.round(VW*RS));
+  const W=Math.max(120,Math.round(VW*RS*graphicsRays()));
   const zbuf=new Float32Array(W+2);
   const horizon=VH*0.5+(typeof camPitch==='number'?camPitch:0);
   const projH=VH*0.95*zoomF();
@@ -3837,13 +3845,13 @@ function renderFrame(){
   CTX.save();
   if(shakeX||shakeY) CTX.translate(shakeX,shakeY);
   drawBackground();
-  if(GSET.graphics==='normal')drawBossFloor();
-  if(GSET.graphics!=='ultra')updateRain(1/60);
+  if(graphicsEffect('boss'))drawBossFloor();
+  if(graphicsEffect('rain'))updateRain(1/60);else if(rainDrops.length)rainDrops=[];
   const zbuf=castRays();
   drawSprites(zbuf);
   drawSlash();              /* vệt chém của dao */
   drawBossTelegraph();      /* vòng cảnh báo chiêu boss */
-  if(GSET.graphics==='normal')drawRain();
+  if(graphicsEffect('rain'))drawRain();
   drawMinimap();
   drawHalo();
   /* bóng tối sự kiện */
@@ -3855,7 +3863,7 @@ function renderFrame(){
     CTX.fillStyle=dg; CTX.fillRect(0,0,VW,VH);
   }
   /* vignette nhẹ cho không khí */
-  if(GSET.graphics==='normal'){const vg=CTX.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.32,VW/2,VH/2,Math.max(VW,VH)*0.75);
+  if(graphicsEffect('vignette')){const vg=CTX.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.32,VW/2,VH/2,Math.max(VW,VH)*0.75);
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.42)');
   CTX.fillStyle=vg; CTX.fillRect(0,0,VW,VH);}
   drawHands();              /* tay trái + tay phải của người chơi */
@@ -5306,9 +5314,30 @@ function updateWeaponHints(){
 }
 window.updateWeaponHints=updateWeaponHints;
 
-const GSET_DEFAULT={sound:true,music:true,volume:55,theme:'dark',graphics:'normal',fps:false,motion:false,mobileScale:100};
-let GSET=Object.assign({},GSET_DEFAULT,DB.get('mz_settings',{}));
-function graphicsCap(){return GSET.graphics==='ultra'?.35:GSET.graphics==='low'?.55:1;}
+const GSET_DEFAULT={sound:true,music:true,volume:55,theme:'dark',graphics:'auto',gfxVersion:1,gfxResolution:80,gfxRays:85,gfxDpr:'1',gfxRain:true,gfxBoss:true,gfxVignette:true,fps:false,motion:false,mobileScale:100};
+const storedGset=DB.get('mz_settings',{});let GSET=Object.assign({},GSET_DEFAULT,storedGset&&typeof storedGset==='object'?storedGset:{});
+// Cài đặt cũ "bình thường" chuyển sang tự động; giữ các lựa chọn giảm đồ họa cũ.
+if(!(storedGset&&storedGset.gfxVersion)&&GSET.graphics==='normal')GSET.graphics='auto';GSET.gfxVersion=1;
+const AUTO_GFX={cap:.8,ceiling:1,dpr:1,rays:1,low:0,good:0,frames:0,seconds:0,initialized:false};
+function estimateDevice(){
+ const mobile=(navigator.maxTouchPoints>0&&!!window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''),rawCores=Number(navigator.hardwareConcurrency),rawMemory=Number(navigator.deviceMemory),cores=rawCores>0?rawCores:null,memory=rawMemory>0?rawMemory:null;
+ const constrained=(cores!==null&&cores<=4)||(memory!==null&&memory<=4);
+ AUTO_GFX.ceiling=mobile?.85:1;AUTO_GFX.cap=mobile?(constrained?.55:.70):(constrained?.70:.90);AUTO_GFX.dpr=mobile?1:1.5;AUTO_GFX.rays=1;
+ AUTO_GFX.low=0;AUTO_GFX.good=0;AUTO_GFX.frames=0;AUTO_GFX.seconds=0;AUTO_GFX.initialized=true;
+ return {mobile,cores,memory,dpr:Math.round((window.devicePixelRatio||1)*100)/100};
+}
+let DEVICE_GFX=estimateDevice(),lastGraphicsMode='';
+function graphicsCap(){return GSET.graphics==='auto'?AUTO_GFX.cap:GSET.graphics==='custom'?clamp(Number(GSET.gfxResolution)||80,35,100)/100:GSET.graphics==='ultra'?.35:GSET.graphics==='low'?.55:1;}
+function graphicsDpr(){return GSET.graphics==='auto'?AUTO_GFX.dpr:GSET.graphics==='custom'?clamp(Number(GSET.gfxDpr)||1,1,2):GSET.graphics==='normal'?2:1;}
+function graphicsRays(){return GSET.graphics==='auto'?AUTO_GFX.rays:GSET.graphics==='custom'?clamp(Number(GSET.gfxRays)||85,50,100)/100:1;}
+function graphicsEffect(effect){if(GSET.graphics==='custom')return !!GSET['gfx'+effect[0].toUpperCase()+effect.slice(1)];if(GSET.graphics==='auto')return effect==='rain'?AUTO_GFX.cap>=.55:AUTO_GFX.cap>=.70;return GSET.graphics==='normal';}
+function graphicsStatus(){
+ const el=$('#graphics-status');if(!el)return;
+ const d=DEVICE_GFX,info=(d.mobile?'Thiết bị cảm ứng':'Máy tính')+' · lõi: '+(d.cores||'không rõ')+' · RAM: '+(d.memory?d.memory+' GB (ước tính)':'không rõ')+' · mật độ màn hình: '+d.dpr+'×';
+ el.textContent=GSET.graphics==='auto'?'Tự động: '+info+'. Độ phân giải hiện tại '+Math.round(AUTO_GFX.cap*100)+'%; điều chỉnh theo thời gian khung hình khi đang chơi.': 'Đang dùng thiết lập thủ công; '+info+'.';
+ const ro=$('#gfx-resolution-value'),ra=$('#gfx-rays-value');if(ro)ro.textContent=GSET.gfxResolution+'%';if(ra)ra.textContent=GSET.gfxRays+'%';
+}
+
 function updateMobileLayout(){
  const touch=isTouchDevice();document.body.classList.toggle('touch-ui',touch);
  const pct=clamp(Number(GSET.mobileScale)||100,75,125),out=$('#mobile-scale-value');if(out)out.textContent=pct+'%';
@@ -5325,16 +5354,18 @@ function applySettings(){
  if(AU.master)AU.master.gain.value=clamp(Number(GSET.volume)||0,0,100)/100;
  const snd=$('#snd');if(snd)snd.textContent=AU.sfxOn?'🔊':'🔇';
  const fps=$('#fps-meter');if(fps)fps.classList.toggle('on',!!GSET.fps);
- if(G.running){RS=graphicsCap();resize();if(AU.musicOn)musicStart();else musicStop();}
+ const graphicsModeChanged=lastGraphicsMode!==GSET.graphics;if(graphicsModeChanged){if(GSET.graphics==='auto')DEVICE_GFX=estimateDevice();lastGraphicsMode=GSET.graphics;}
+ graphicsStatus();
+ if(G.running){const target=graphicsCap();if(graphicsModeChanged||GSET.graphics!=='auto'||RS>target||RS<=0)RS=target;resize();if(AU.musicOn)musicStart();else musicStop();}
 }
 let fpsTime=0,fpsFrames=0;
 function updateFps(dt){if(!GSET.fps)return;fpsTime+=dt;fpsFrames++;if(fpsTime>=.5){$('#fps-value').textContent=String(Math.round(fpsFrames/fpsTime));fpsTime=0;fpsFrames=0;}}
 function openSettings(){
  const box=$('#settings-modal');if(G.running&&!G.paused&&!G.quizOpen)togglePause(true);
- for(const k of ['sound','music','fps','motion'])$('#set-'+k).checked=!!GSET[k];
- for(const k of ['volume','theme','graphics','mobileScale'])$('#set-'+k).value=GSET[k];updateMobileLayout();box.classList.add('on');
+ for(const k of ['sound','music','fps','motion','gfxRain','gfxBoss','gfxVignette'])$('#set-'+k).checked=!!GSET[k];
+ for(const k of ['volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr'])$('#set-'+k).value=GSET[k];updateMobileLayout();graphicsStatus();box.classList.add('on');
 }
-function saveSettings(){for(const k of ['sound','music','fps','motion'])GSET[k]=$('#set-'+k).checked;for(const k of ['volume','theme','graphics','mobileScale'])GSET[k]=$('#set-'+k).value;DB.set('mz_settings',GSET);applySettings();}
+function saveSettings(){for(const k of ['sound','music','fps','motion','gfxRain','gfxBoss','gfxVignette'])GSET[k]=$('#set-'+k).checked;for(const k of ['volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr'])GSET[k]=$('#set-'+k).value;DB.set('mz_settings',GSET);applySettings();}
 function updateQuizHelpers(){
  const used=!quizCtx||quizCtx.done||quizCtx.helpUsed;
  $('#q-hint-btn').textContent='💡 Gợi ý ('+(G.hintUses||0)+')';$('#q-fifty-btn').textContent='🎲 50–50 ('+(G.fiftyUses||0)+')';
@@ -5435,21 +5466,25 @@ function startGame(name,cls,training=false){
   presenceUpdate(true);
 }
 
-let _ftSum=0, _ftN=0;
+// Chỉ lấy mẫu khi gameplay đang hoạt động, tránh đo màn hình pause/quiz, chuyển tab.
 function adaptResolution(dt){
-  _ftSum+=dt*1000; _ftN++;
-  if(_ftN<45) return;
-  const avg=_ftSum/_ftN; _ftSum=0; _ftN=0;
-  if(avg>34&&RS>0.62){ RS=Math.max(0.62,RS-0.12); resize(); }
-  else if(avg<15&&RS<graphicsCap()){ RS=Math.min(graphicsCap(),RS+0.08); resize(); }
+ if(GSET.graphics!=='auto'||!G.running||G.paused||G.quizOpen||G.lootOpen||G.dead||G.over||document.hidden||dt<=0||dt>.25){AUTO_GFX.frames=0;AUTO_GFX.seconds=0;return;}
+ AUTO_GFX.frames++;AUTO_GFX.seconds+=dt;if(AUTO_GFX.frames<90)return;
+ const fps=AUTO_GFX.frames/AUTO_GFX.seconds;AUTO_GFX.frames=0;AUTO_GFX.seconds=0;
+ if(fps<27){AUTO_GFX.low++;AUTO_GFX.good=0;}else if(fps>48){AUTO_GFX.good++;AUTO_GFX.low=0;}else{AUTO_GFX.low=0;AUTO_GFX.good=0;}
+ let changed=false;
+ if(AUTO_GFX.low>=2){AUTO_GFX.low=0;const next=Math.max(.35,Math.round((AUTO_GFX.cap-.10)*100)/100);changed=next!==AUTO_GFX.cap;AUTO_GFX.cap=next;}
+ if(AUTO_GFX.good>=4){AUTO_GFX.good=0;const next=Math.min(AUTO_GFX.ceiling,Math.round((AUTO_GFX.cap+.05)*100)/100);changed=next!==AUTO_GFX.cap;AUTO_GFX.cap=next;}
+ if(changed){RS=AUTO_GFX.cap;resize();graphicsStatus();}
 }
+
 function loop(){
   G.rafId=requestAnimationFrame(loop);
   const now=performance.now();
   let dt=(now-(G.lastT||now))/1000;
   updateFps(dt);
   G.lastT=now;
-  adaptResolution(Math.min(dt,0.1));
+  adaptResolution(dt);
   dt=Math.min(Math.max(dt,0),0.05);
   if(G.quizCooldown>0) G.quizCooldown-=dt;
   if(typeof applyMouseLook==='function') applyMouseLook(dt);   /* rê chuột = xoay nhìn */
@@ -6178,7 +6213,7 @@ function playStory(done){
 }
 function bind(){
   $('#settings-home').onclick=openSettings;$('#settings-pause').onclick=openSettings;$('#mobile-settings').onclick=openSettings;$('#set-close').onclick=()=>$('#settings-modal').classList.remove('on');
-  for(const k of ['sound','music','fps','motion','volume','theme','graphics','mobileScale'])$('#set-'+k).addEventListener('change',saveSettings);$('#set-mobileScale').addEventListener('input',saveSettings);window.addEventListener('resize',updateMobileLayout);window.addEventListener('orientationchange',()=>setTimeout(updateMobileLayout,250));
+  for(const k of ['sound','music','fps','motion','volume','theme','graphics','mobileScale','gfxResolution','gfxRays','gfxDpr','gfxRain','gfxBoss','gfxVignette'])$('#set-'+k).addEventListener('change',saveSettings);for(const k of ['mobileScale','gfxResolution','gfxRays'])$('#set-'+k).addEventListener('input',saveSettings);window.addEventListener('resize',updateMobileLayout);window.addEventListener('orientationchange',()=>setTimeout(updateMobileLayout,250));
   $('#set-reset').onclick=()=>{if(!confirm('Xóa cài đặt, FOV và thành tựu trên thiết bị này? Không xóa dữ liệu Google Sheets hay hàng chờ gửi.'))return;for(const k of ['mz_settings','mz_fov','mz_achievements']){try{localStorage.removeItem(k);}catch(e){}delete DB.mem[k];}GSET=Object.assign({},GSET_DEFAULT);setFOV(86,false);applySettings();openSettings();renderAchievements();};
   $('#q-hint-btn').onclick=()=>useQuizHelp('hint');$('#q-fifty-btn').onclick=()=>useQuizHelp('fifty');
   $('#load-enter').onclick=enterPreparedLevel;
